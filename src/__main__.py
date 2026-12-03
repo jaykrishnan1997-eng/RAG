@@ -7,7 +7,7 @@
 #   By: jay-k <jay-k@student.42.fr>                  +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/12 12:24:16 by jkrishna            #+#    #+#            #
-#   Updated: 2026/11/24 12:12:04 by jay-k              ###   ########.fr      #
+#   Updated: 2026/12/03 20:57:43 by jay-k              ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -39,7 +39,11 @@ REFUSAL = "I cannot find the answer in the provided sources."
 
 
 def _grounded(answer: str, context: str) -> bool:
-    words = set(re.findall(r"[a-z0-9_]{4,}", answer.lower()))
+    stop_words = {"uses", "using", "used", "with", "from", "that", "this"}
+    words = {
+        w for w in re.findall(r"[a-z0-9_]{4,}", answer.lower())
+        if w not in stop_words
+    }
     if not words:
         return False
     ctx = context.lower()
