@@ -7,13 +7,14 @@
 #   By: jay-k <jay-k@student.42.fr>                  +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/28 10:46:58 by jkrishna            #+#    #+#            #
-#   Updated: 2026/12/03 20:23:52 by jay-k              ###   ########.fr      #
+#   Updated: 2026/12/03 20:42:04 by jay-k              ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
 from ..Base.model import Tokenized_data, MinimalSource, data, Document
 # from transformers import AutoTokenizer, BertTokenizer
 # import tiktoken
+from tqdm import tqdm
 import regex
 
 # data = data()
@@ -102,7 +103,7 @@ def decode(data, ids: int | list[int]):
 def tokenization(data, chunk_node_list):
     tokenized_data: list[Tokenized_data] = []
 
-    for unit in chunk_node_list:
+    for unit in tqdm(chunk_node_list, desc="Tokenizing"):
         chunk = Tokenized_data(
             encode(data, tokenize(data, unit.text)),
             unit

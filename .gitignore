@@ -225,9 +225,7 @@ __marimo__/
 .pytest_cache/
 # Dont go files
 data/raw/vllm-0.10.1
-output.txt
-filenames.txt
-processed
+/data/processed/
 data/output
 moulinette
 .hf-cache

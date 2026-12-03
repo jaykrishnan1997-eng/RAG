@@ -7,7 +7,7 @@
 #   By: jay-k <jay-k@student.42.fr>                  +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/13 10:43:25 by jkrishna            #+#    #+#            #
-#   Updated: 2026/12/03 20:21:29 by jay-k              ###   ########.fr      #
+#   Updated: 2026/12/03 20:44:00 by jay-k              ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -66,7 +66,7 @@ def source_processor(data, max_chunk_size: int) -> None:
             continue
     missing_files = set(processed_files) - set(temp_list)
 
-    print("files without chunks:", len(missing_files))
+    # print("files without chunks:", len(missing_files))
 
     chunk_data_list = [
         c for c in chunk_data_list if c.char_count <= max_chunk_size

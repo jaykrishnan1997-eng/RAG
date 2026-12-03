@@ -4,15 +4,17 @@
 #                                                          :::      ::::::::  #
 #   retrieval.py                                         :+:      :+:    :+:  #
 #                                                      +:+ +:+         +:+    #
-#   By: jkrishna <jkrishna@student.42.fr>            +#+  +:+       +#+       #
+#   By: jay-k <jay-k@student.42.fr>                  +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/11/03 10:16:36 by jkrishna            #+#    #+#            #
-#   Updated: 2026/11/10 12:54:42 by jkrishna           ###   ########.fr      #
+#   Updated: 2026/12/03 20:35:33 by jay-k              ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
 # import BM25
 import math
+
+from tqdm import tqdm
 from .tokenizer import tokenize, encode, decode
 from ..Base.model import data, Document
 from collections import Counter
@@ -59,7 +61,7 @@ class BM25_retrieval:
         # Score every query
         self.query_score = []
 
-        for query in question_nodes:
+        for query in tqdm(question_nodes, desc="Searching"):
 
             # Tokenise and encode each query once
             encoded_query = encode(data, list(dict.fromkeys(tokenize(data, query.question))))
