@@ -4,15 +4,16 @@
 #                                                          :::      ::::::::  #
 #   ipdata_processor.py                                  :+:      :+:    :+:  #
 #                                                      +:+ +:+         +:+    #
-#   By: jkrishna <jkrishna@student.42.fr>            +#+  +:+       +#+       #
+#   By: jay-k <jay-k@student.42.fr>                  +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/13 10:43:25 by jkrishna            #+#    #+#            #
-#   Updated: 2026/11/17 13:19:27 by jkrishna           ###   ########.fr      #
+#   Updated: 2026/12/03 20:21:29 by jay-k              ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
 import os
 
+from tqdm import tqdm
 from ..Base.model import path_dict, ChunkNode
 # from .chunking import python_file_processor, md_txt_file_processor
 from .md_text_chunking import md_txt_processor
@@ -28,38 +29,41 @@ def source_processor(data, max_chunk_size: int) -> None:
     chunk_data_list: list[ChunkNode] = []
     processed_files: list[str] = []
     temp_list = []
+    source_files = []
+
     for dirpath, dirnames, filenames in os.walk(path_dict("DATA_PATH")):
         # ingest needed files
         for file in filenames:
+            if file.endswith((".txt", ".md", ".py")):
+                source_files.append(os.path.join(dirpath, file))
 
-            if (file.endswith(".txt") or file.endswith(".md")):
-                file_path = os.path.join(dirpath, file)
-                md_txt_processor(chunk_data_list,
-                    file_path, max_chunk_size)
-                processed_files.append(file_path)
-            if (file.endswith(".py")):
-                file_path = os.path.join(dirpath, file)
-                python_processor(chunk_data_list,
-                    file_path, max_chunk_size)
-                processed_files.append(file_path)
+    for file_path in tqdm(source_files, desc="Chunking"):
+        if file_path.endswith((".txt", ".md")):
+            md_txt_processor(
+                chunk_data_list, file_path, max_chunk_size
+            )
+
+        elif file_path.endswith(".py"):
+            python_processor(
+                chunk_data_list, file_path, max_chunk_size
+            )
+
+        processed_files.append(file_path)
 
     data.documents = processed_files
 
-    with open("output.txt", "w", encoding="utf-8") as f:
+    for obj in chunk_data_list:
 
-        for i, obj in enumerate(chunk_data_list):
-            f.write(f" \n\n ================================== \n\n [{i}]: {obj.file_path} \n {obj.text}, {obj.char_count}, {obj.start_index}, {obj.end_index}")
+        if obj.file_path not in temp_list:
+            temp_list.append(obj.file_path)
 
-            if obj.file_path not in temp_list:
-                temp_list.append(obj.file_path)
-
-            if obj.char_count > max_chunk_size:
-                print("########invalid_chunk######")
-                print("File:", obj.file_path)
-                print("Character count:", obj.char_count)
-                print("Start:", obj.start_index)
-                print("End:", obj.end_index)
-                continue
+        if obj.char_count > max_chunk_size:
+            print("########invalid_chunk######")
+            print("File:", obj.file_path)
+            print("Character count:", obj.char_count)
+            print("Start:", obj.start_index)
+            print("End:", obj.end_index)
+            continue
     missing_files = set(processed_files) - set(temp_list)
 
     print("files without chunks:", len(missing_files))

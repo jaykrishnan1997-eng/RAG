@@ -4,10 +4,10 @@
 #                                                          :::      ::::::::  #
 #   tokenizer.py                                         :+:      :+:    :+:  #
 #                                                      +:+ +:+         +:+    #
-#   By: jkrishna <jkrishna@student.42.fr>            +#+  +:+       +#+       #
+#   By: jay-k <jay-k@student.42.fr>                  +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/28 10:46:58 by jkrishna            #+#    #+#            #
-#   Updated: 2026/11/10 12:49:12 by jkrishna           ###   ########.fr      #
+#   Updated: 2026/12/03 20:23:52 by jay-k              ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -22,8 +22,8 @@ import regex
 def tokenize(data, text: str) -> list[str]:
 
     # split camelCase / PascalCase, then lower case
-    text = regex.sub(r"(?<=[a-z0-9])(?=[A-Z])", " ", text)
-    text = regex.sub(r"(?<=[A-Z])(?=[A-Z][a-z])", " ", text)
+    text = regex.sub(r"(?<=[a-z])(?=[A-Z])", " ", text)
+    text = regex.sub(r"(?<=[A-Z]{2})(?=[A-Z][a-z])", " ", text)
     text = text.lower()
 
     word_list = []
@@ -100,21 +100,15 @@ def decode(data, ids: int | list[int]):
 
 
 def tokenization(data, chunk_node_list):
-    file_names = []
     tokenized_data: list[Tokenized_data] = []
 
-    with open("processed", "w") as file_object:
-        for unit in chunk_node_list:
+    for unit in chunk_node_list:
+        chunk = Tokenized_data(
+            encode(data, tokenize(data, unit.text)),
+            unit
+        )
 
-            chunk = Tokenized_data(encode(data, tokenize(data, unit.text)), unit)
-
-            tokenized_data.append(chunk)
-
-            if unit.file_path not in file_names:
-                file_object.write(f"\n{unit.file_path} \n {encode(data, tokenize(data, unit.text))} \n")
-                file_names.append(unit.file_path)
-            else:
-                file_object.write(f"{encode(data, tokenize(data, unit.text))} \n")
+        tokenized_data.append(chunk)
 
     return tokenized_data
     # Must make it efficient by normailzation, but not for now.

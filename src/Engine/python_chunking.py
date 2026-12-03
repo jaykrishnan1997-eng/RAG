@@ -4,15 +4,15 @@
 #                                                          :::      ::::::::  #
 #   python_chunking.py                                   :+:      :+:    :+:  #
 #                                                      +:+ +:+         +:+    #
-#   By: jkrishna <jkrishna@student.42.fr>            +#+  +:+       +#+       #
+#   By: jay-k <jay-k@student.42.fr>                  +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/15 09:34:07 by jkrishna            #+#    #+#            #
-#   Updated: 2026/11/10 11:50:35 by jkrishna           ###   ########.fr      #
+#   Updated: 2026/12/03 20:29:22 by jay-k              ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
 import ast
-import sys
+
 from ..Base.model import ChunkNode, push
 from .md_text_chunking import split
 
@@ -56,7 +56,7 @@ def recursive_splitter(tree, temp_list, file_path, max_char, content, content_li
     node_list = tree.body if hasattr(tree, 'body') else [tree]
 
     for node in node_list:
-        code_line = ast.get_source_segment(content, node)
+        code_line = ast.get_source_segment(content, node) or ""
 
         if len(code_line) > max_char and hasattr(node, 'body'):
             # keep header as its own piece
@@ -155,8 +155,8 @@ def python_processor(
         broken_chunk_data_list = recursive_splitter(
             tree, [], file_path, max_char, content, content_lines)
     except Exception as e:
-        print(f"{e}")
-        sys.exit(1)
+        print(f"Warning: skipping {file_path}: {e}")
+        return chunk_data_list
     # print(broken_chunk_data_list)
     for unit in merger(broken_chunk_data_list, max_char, content):
 

@@ -11,7 +11,8 @@ dependencies = [
     "regex",
     "transformers",
     "torch",
-    "tqdm"
+    "tqdm",
+    "snowballstemmer>=3.2.1",
 ]
 
 [build-system]
