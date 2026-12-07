@@ -4,10 +4,10 @@
 #                                                          :::      ::::::::  #
 #   tokenizer.py                                         :+:      :+:    :+:  #
 #                                                      +:+ +:+         +:+    #
-#   By: jay-k <jay-k@student.42.fr>                  +#+  +:+       +#+       #
+#   By: jkrishna <jkrishna@student.42.fr>            +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/28 10:46:58 by jkrishna            #+#    #+#            #
-#   Updated: 2026/12/03 20:42:04 by jay-k              ###   ########.fr      #
+#   Updated: 2026/12/07 12:40:55 by jkrishna           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -38,7 +38,7 @@ def tokenize(data, text: str) -> list[str]:
         "ure", "ary", "ory", "sion", "ation", "hood", "ship",
         "ous", "ful", "less", "able", "ible", "al",
         "ic", "ive", "ish", "en",
-        "ify", "ize", "ise", "ate",
+        "ify", "ize", "ise", "ate", "s"
         ]
     # pattern3 = r"'s|'t|'re|'ve|'m|'ll|'d| ?\p{L}+| ?\p{N}+| ?[^\s\p{L}\p{N}]+|\s+(?!\S)|\s+|\w+|ing|zation|ed"
 

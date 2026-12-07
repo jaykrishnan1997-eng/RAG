@@ -4,10 +4,10 @@
 #                                                          :::      ::::::::  #
 #   __main__.py                                          :+:      :+:    :+:  #
 #                                                      +:+ +:+         +:+    #
-#   By: jay-k <jay-k@student.42.fr>                  +#+  +:+       +#+       #
+#   By: jkrishna <jkrishna@student.42.fr>            +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/12 12:24:16 by jkrishna            #+#    #+#            #
-#   Updated: 2026/12/03 20:57:43 by jay-k              ###   ########.fr      #
+#   Updated: 2026/12/07 12:56:36 by jkrishna           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -179,14 +179,55 @@ class RagCLI:
         questions = [UnansweredQuestion(question=query)]
         bm25 = BM25_retrieval(data, documents, questions)
         results = bm25.query_score[0][:k]
+
+
+
+        # from .Engine.tokenizer import tokenize, encode
+
+        # query_tokens = list(dict.fromkeys(tokenize(data, query)))
+        # query_ids = encode(data, query_tokens)
+
+        # for rank, (score, node) in enumerate(results, 1):
+        #     stats = bm25.node_stats[id(node)]
+        #     length_ratio = stats["length"] / bm25.avgl
+
+        #     contributions = []
+
+        #     for token, token_id in zip(query_tokens, query_ids):
+        #         tf = stats["tf"].get(token_id, 0)
+
+        #         if tf == 0:
+        #             continue
+
+        #         idf = bm25.IDF(token_id)
+        #         contribution = (
+        #             idf * tf * (bm25.k1 + 1)
+        #             / (tf + bm25.k1 * (
+        #                 1 - bm25.b + bm25.b * length_ratio
+        #             ))
+        #         )
+        #         contributions.append(f"{token}={contribution:.2f}")
+
+        #     src = node.source
+        #     print(f"\n{rank}. score={score:.4f}")
+        #     print(f"   {src.file_path}")
+        #     print(f"   Terms: {', '.join(contributions)}")
+
+
+    
+        
         if not results:
             print("No results found")
             return
 
-        for _, node in results:
+        for rank, (score, node) in enumerate(results, 1):
             src = node.source
-            print(f"{src.file_path} "
-                  f"[{src.first_character_index}:{src.last_character_index}]")
+            print(
+                f"{rank:2}. score={score:.4f}"
+                f"{src.file_path} "    
+                f"[{src.first_character_index}:"
+                f"{src.last_character_index}]"
+            )
 
     def answer(self, query: str, k: int = 5) -> None:
         from transformers import AutoModelForCausalLM, AutoTokenizer
