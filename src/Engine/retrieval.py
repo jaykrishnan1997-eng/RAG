@@ -4,10 +4,10 @@
 #                                                          :::      ::::::::  #
 #   retrieval.py                                         :+:      :+:    :+:  #
 #                                                      +:+ +:+         +:+    #
-#   By: jay-k <jay-k@student.42.fr>                  +#+  +:+       +#+       #
+#   By: jkrishna <jkrishna@student.42.fr>            +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/11/03 10:16:36 by jkrishna            #+#    #+#            #
-#   Updated: 2026/12/03 20:35:33 by jay-k              ###   ########.fr      #
+#   Updated: 2026/12/07 12:08:50 by jkrishna           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -15,8 +15,8 @@
 import math
 
 from tqdm import tqdm
-from .tokenizer import tokenize, encode, decode
-from ..Base.model import data, Document
+from .tokenizer import tokenize, encode
+# from ..Base.model import data, Document
 from collections import Counter
 
 
@@ -71,10 +71,15 @@ class BM25_retrieval:
 
             scores = []
 
+            idf_values = {
+                keyword_id: self.IDF(keyword_id)
+                for keyword_id in set(encoded_query)
+            }
+            
             for document in self.documents:
                 for node in document.data_nodes:
 
-                    node_score = self.score(node, encoded_query)
+                    node_score = self.score(node, encoded_query, idf_values)
 
                     if node_score > 0:
                         scores.append((node_score, node))
@@ -90,7 +95,7 @@ class BM25_retrieval:
         idf = math.log(1 + (tot_docs - n + 0.5) / (n + 0.5))
         return idf
 
-    def score(self, node, tokenized_query):
+    def score(self, node, tokenized_query, idf_values):
         score = 0
         stats = self.node_stats[id(node)]
 
@@ -102,10 +107,6 @@ class BM25_retrieval:
         else:
             length_ratio = 0
 
-        idf_values = {
-            keyword_id: self.IDF(keyword_id)
-            for keyword_id in set(tokenized_query)
-        }
         for keyword_id in tokenized_query:
             tf = tf_dict.get(keyword_id, 0)
 
