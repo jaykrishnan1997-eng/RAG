@@ -1,71 +1,31 @@
 
-from pathlib import Path
+from src.Engine.md_text_chunking import md_txt_processor
 
-path = Path("data/raw/vllm-0.10.1/docs/contributing/model/multimodal.md")
-content = path.read_text(encoding="utf-8")
+file_path = "data/raw/vllm-0.10.1/RELEASE.md"
+max_char = 2000
 
-section = content[6389:20829]
+chunks = md_txt_processor([], file_path, max_char)
 
-for i, paragraph in enumerate(section.split("\n\n")):
-    print(f"\n--- Paragraph {i} ({len(paragraph)} chars) ---")
-    print(paragraph[:250])
+with open(file_path, "r", encoding="utf-8") as f:
+    original = f.read()
 
-# from pathlib import Path
+print(f"Original length: {len(original)}")
+print(f"Chunks generated: {len(chunks)}")
 
-# from src.Engine.md_text_chunking import build_sections
+for i, chunk in enumerate(chunks):
+    assert len(chunk.text) <= max_char
+    assert chunk.text == original[
+        chunk.start_index:chunk.end_index + 1
+    ]
+    assert isinstance(chunk.headings, list)
+    assert isinstance(chunk.heading_levels, list)
+    assert len(chunk.headings) == len(chunk.heading_levels)
+    print(chunk.headings, chunk.heading_levels)
 
+    print(
+        f"Chunk {i + 1}: "
+        f"{chunk.start_index}-{chunk.end_index}, "
+        f"{len(chunk.text)} characters"
+    )
 
-# MAX_CHAR = 2000
-# DOCS_PATH = Path("data/raw/vllm-0.10.1/docs")
-
-# total_files = 0
-# total_sections = 0
-# oversized_sections = []
-# largest_section = None
-
-# for path in DOCS_PATH.rglob("*.md"):
-#     content = path.read_text(encoding="utf-8")
-#     sections = build_sections(content)
-
-#     total_files += 1
-#     total_sections += len(sections)
-
-#     for section in sections:
-#         length = section["end"] - section["start"]
-
-#         if largest_section is None or length > largest_section["length"]:
-#             largest_section = {
-#                 "file": str(path),
-#                 "headings": section["headings"],
-#                 "length": length,
-#                 "start": section["start"],
-#                 "end": section["end"],
-#             }
-
-#         if length > MAX_CHAR:
-#             oversized_sections.append({
-#                 "file": str(path),
-#                 "headings": section["headings"],
-#                 "length": length,
-#                 "start": section["start"],
-#                 "end": section["end"],
-#             })
-
-
-# print("\n=== CORPUS STATISTICS ===")
-# print(f"Markdown files: {total_files}")
-# print(f"Total sections: {total_sections}")
-# print(f"Oversized sections: {len(oversized_sections)}")
-
-# print("\n=== LARGEST SECTION ===")
-# if largest_section:
-#     for key, value in largest_section.items():
-#         print(f"{key}: {value}")
-
-# print("\n=== OVERSIZED SECTIONS ===")
-# for section in oversized_sections:
-#     print(
-#         f"{section['file']} | "
-#         f"{' > '.join(section['headings'])} | "
-#         f"{section['length']} chars"
-#     )
+print("All processor checks passed.")
