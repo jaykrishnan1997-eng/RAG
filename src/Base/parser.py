@@ -7,42 +7,16 @@
 #   By: jay-k <jay-k@student.42.fr>                  +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/12 13:59:36 by jkrishna            #+#    #+#            #
-#   Updated: 2026/11/24 10:31:02 by jay-k              ###   ########.fr      #
+#   Updated: 2026/12/09 10:26:45 by jay-k              ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
 import os
 import json
-# import argparse
-from os import walk
+
 from .model import (
-    path_dict, UnansweredQuestion, RagDataset,
-    MinimalSource, MinimalSearchResults, AnsweredQuestion,
-    Givenanswers)
-
-
-# def parse_args() -> argparse.Namespace:
-#     parser = argparse.ArgumentParser(
-#         description=""
-#     )
-#     parser.add_argument(
-#         "--max_chunk_size", default=2000)
-#     parser.add_argument(
-#         "--max_context_length", default=2000)
-#     parser.add_argument(
-#         "--k", default=5)
-#     parser.add_argument(
-#         "--dataset_path", default=path_dict("ip_unans_path"))
-#     parser.add_argument(
-#         "--answer_path", default=path_dict("ip_ans_path"))
-#     parser.add_argument(
-#         "--save_directory", default=path_dict("OUTPUT_PATH"))
-#     parser.add_argument(
-#         "--student_search_results_path", default=path_dict(
-#             "STUDENT_SEARCH_RESULTS_PATH"))
-#     return parser.parse_args()
-
-# question loader
+    UnansweredQuestion, RagDataset,
+    MinimalSource, Givenanswers)
 
 
 def json_loader(file_path):

@@ -4,14 +4,14 @@
 #                                                          :::      ::::::::  #
 #   recall.py                                            :+:      :+:    :+:  #
 #                                                      +:+ +:+         +:+    #
-#   By: jkrishna <jkrishna@student.42.fr>            +#+  +:+       +#+       #
+#   By: jay-k <jay-k@student.42.fr>                  +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/11/10 13:44:49 by jkrishna            #+#    #+#            #
-#   Updated: 2026/12/07 09:32:19 by jkrishna           ###   ########.fr      #
+#   Updated: 2026/12/09 10:35:37 by jay-k              ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
-def iou(result_unit, ground_truth_unit):
+def iou(result_unit, ground_truth_unit) -> float:
     s1 = result_unit.first_character_index
     s2 = ground_truth_unit.first_character_index
     e1 = result_unit.last_character_index
@@ -28,11 +28,11 @@ def iou(result_unit, ground_truth_unit):
 def recall(results, ground_truth, k, threshold=0.05):
     success = 0.0
     total_questions = 0
-    
+
     for qid, gt_sources in ground_truth.items():
         if not gt_sources:
             continue
-    
+
         total_questions += 1
         top = results.get(qid, [])[:k]
         found = 0
@@ -45,5 +45,5 @@ def recall(results, ground_truth, k, threshold=0.05):
             ):
                 found += 1
         success += found / len(gt_sources)
-        
+
     return success / total_questions if total_questions else 0.0

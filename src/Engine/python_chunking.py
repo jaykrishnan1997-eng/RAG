@@ -7,7 +7,7 @@
 #   By: jay-k <jay-k@student.42.fr>                  +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/15 09:34:07 by jkrishna            #+#    #+#            #
-#   Updated: 2026/12/03 20:29:22 by jay-k              ###   ########.fr      #
+#   Updated: 2026/12/09 10:28:42 by jay-k              ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -52,7 +52,10 @@ def line_char_dict(content_line):
     return line_dict
 
 
-def recursive_splitter(tree, temp_list, file_path, max_char, content, content_lines):
+def recursive_splitter(
+    tree, temp_list, file_path, max_char,
+    content, content_lines
+):
     node_list = tree.body if hasattr(tree, 'body') else [tree]
 
     for node in node_list:
@@ -72,7 +75,9 @@ def recursive_splitter(tree, temp_list, file_path, max_char, content, content_li
                 if not isinstance(part, list) or not part:
                     continue
                 sub_tree = ast.Module(body=part, type_ignores=[])
-                recursive_splitter(sub_tree, temp_list, file_path, max_char, content, content_lines)
+                recursive_splitter(
+                    sub_tree, temp_list, file_path,
+                    max_char, content, content_lines)
         else:
             # Leaf node that's too long - emit as-it-is
             start_index, end_index = get_node_offsets(node, content_lines)
@@ -167,5 +172,6 @@ def python_processor(
                 chunk_data_list.append(sub_unit)
 
     # for obj in chunk_data_list:
-    #     print(f"[{obj.text}]: {obj.start_index}, {obj.end_index}, chunk_size = {obj.char_count} \n\n")
+    #     print(f"[{obj.text}]: {obj.start_index},"
+    #           f" {obj.end_index}, chunk_size = {obj.char_count} \n\n")
     return chunk_data_list

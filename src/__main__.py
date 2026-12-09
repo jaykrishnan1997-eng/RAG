@@ -4,10 +4,10 @@
 #                                                          :::      ::::::::  #
 #   __main__.py                                          :+:      :+:    :+:  #
 #                                                      +:+ +:+         +:+    #
-#   By: jkrishna <jkrishna@student.42.fr>            +#+  +:+       +#+       #
+#   By: jay-k <jay-k@student.42.fr>                  +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/12 12:24:16 by jkrishna            #+#    #+#            #
-#   Updated: 2026/12/07 12:56:36 by jkrishna           ###   ########.fr      #
+#   Updated: 2026/12/09 10:34:04 by jay-k              ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -180,42 +180,6 @@ class RagCLI:
         bm25 = BM25_retrieval(data, documents, questions)
         results = bm25.query_score[0][:k]
 
-
-
-        # from .Engine.tokenizer import tokenize, encode
-
-        # query_tokens = list(dict.fromkeys(tokenize(data, query)))
-        # query_ids = encode(data, query_tokens)
-
-        # for rank, (score, node) in enumerate(results, 1):
-        #     stats = bm25.node_stats[id(node)]
-        #     length_ratio = stats["length"] / bm25.avgl
-
-        #     contributions = []
-
-        #     for token, token_id in zip(query_tokens, query_ids):
-        #         tf = stats["tf"].get(token_id, 0)
-
-        #         if tf == 0:
-        #             continue
-
-        #         idf = bm25.IDF(token_id)
-        #         contribution = (
-        #             idf * tf * (bm25.k1 + 1)
-        #             / (tf + bm25.k1 * (
-        #                 1 - bm25.b + bm25.b * length_ratio
-        #             ))
-        #         )
-        #         contributions.append(f"{token}={contribution:.2f}")
-
-        #     src = node.source
-        #     print(f"\n{rank}. score={score:.4f}")
-        #     print(f"   {src.file_path}")
-        #     print(f"   Terms: {', '.join(contributions)}")
-
-
-    
-        
         if not results:
             print("No results found")
             return
@@ -224,7 +188,7 @@ class RagCLI:
             src = node.source
             print(
                 f"{rank:2}. score={score:.4f}"
-                f"{src.file_path} "    
+                f"{src.file_path} "
                 f"[{src.first_character_index}:"
                 f"{src.last_character_index}]"
             )
@@ -251,6 +215,7 @@ class RagCLI:
         # print("top score:", results[0][0] if results else None) # temporary
         # if not results or results[0][0] < MIN_SCORE:
         #     print("I cannot find the answer in the provided sources.")
+
         if not results:
             print("No results found")
             return

@@ -4,10 +4,10 @@
 #                                                          :::      ::::::::  #
 #   retrieval.py                                         :+:      :+:    :+:  #
 #                                                      +:+ +:+         +:+    #
-#   By: jkrishna <jkrishna@student.42.fr>            +#+  +:+       +#+       #
+#   By: jay-k <jay-k@student.42.fr>                  +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/11/03 10:16:36 by jkrishna            #+#    #+#            #
-#   Updated: 2026/12/07 12:08:50 by jkrishna           ###   ########.fr      #
+#   Updated: 2026/12/09 10:30:38 by jay-k              ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -64,7 +64,8 @@ class BM25_retrieval:
         for query in tqdm(question_nodes, desc="Searching"):
 
             # Tokenise and encode each query once
-            encoded_query = encode(data, list(dict.fromkeys(tokenize(data, query.question))))
+            encoded_query = encode(
+                data, list(dict.fromkeys(tokenize(data, query.question))))
 
             if not isinstance(encoded_query, list):
                 encoded_query = [encoded_query]
@@ -75,7 +76,7 @@ class BM25_retrieval:
                 keyword_id: self.IDF(keyword_id)
                 for keyword_id in set(encoded_query)
             }
-            
+
             for document in self.documents:
                 for node in document.data_nodes:
 
@@ -115,9 +116,8 @@ class BM25_retrieval:
 
             idf = idf_values[keyword_id]
 
-            score += (idf * ((tf * (self.k1 + 1)))/(tf + self.k1 * (1 - self.b + (self.b * length_ratio))))
+            score += (idf * ((tf * (self.k1 + 1)))/(
+                tf + self.k1 * (1 - self.b + (self.b * length_ratio))))
         return score
-
-
     # print(encode(data, tokenize(data, "tokenization")))
     # print(decode(data, encode(data, tokenize(data, "tokenization"))))

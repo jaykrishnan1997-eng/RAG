@@ -4,14 +4,14 @@
 #                                                          :::      ::::::::  #
 #   tokenizer.py                                         :+:      :+:    :+:  #
 #                                                      +:+ +:+         +:+    #
-#   By: jkrishna <jkrishna@student.42.fr>            +#+  +:+       +#+       #
+#   By: jay-k <jay-k@student.42.fr>                  +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/28 10:46:58 by jkrishna            #+#    #+#            #
-#   Updated: 2026/12/07 12:40:55 by jkrishna           ###   ########.fr      #
+#   Updated: 2026/12/09 10:32:59 by jay-k              ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
-from ..Base.model import Tokenized_data, MinimalSource, data, Document
+from ..Base.model import Tokenized_data, Document
 # from transformers import AutoTokenizer, BertTokenizer
 # import tiktoken
 from tqdm import tqdm
@@ -40,7 +40,6 @@ def tokenize(data, text: str) -> list[str]:
         "ic", "ive", "ish", "en",
         "ify", "ize", "ise", "ate", "s"
         ]
-    # pattern3 = r"'s|'t|'re|'ve|'m|'ll|'d| ?\p{L}+| ?\p{N}+| ?[^\s\p{L}\p{N}]+|\s+(?!\S)|\s+|\w+|ing|zation|ed"
 
     noice_words = [
         "a", "an", "the", "is", "are", "were", "was", "an", "be",
