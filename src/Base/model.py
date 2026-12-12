@@ -7,7 +7,7 @@
 #   By: jkrishna <jkrishna@student.42.fr>            +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/10 13:20:17 by jkrishna            #+#    #+#            #
-#   Updated: 2026/12/08 13:15:25 by jkrishna           ###   ########.fr      #
+#   Updated: 2026/12/12 10:38:46 by jkrishna           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -17,6 +17,8 @@ from typing import List
 
 
 def path_dict(path_abbr: str) -> str:
+    """A dictionary to store all the file paths like: un answered questions,
+    answered questions, output location etc"""
     path = {
         "DATA_PATH": "data/raw/vllm-0.10.1",
 
@@ -46,9 +48,9 @@ def path_dict(path_abbr: str) -> str:
 
 class Document:
     def __init__(self, document, tokenized_data_nodes):
+        """Store document name and tokenized data nodes"""
         self.name: str = document
         self.data_nodes: tokenized_data_nodes = tokenized_data_nodes
-        # self.length = length
 
 
 class ChunkNode:
@@ -59,35 +61,29 @@ class ChunkNode:
         char_count: int,
         start_index: int,
         end_index: int,
-        headings: list[str] | None = None,
-        heading_levels: list[int] | None = None,
     ):
+        """Chunk node stores the chunk in string format, filepath,
+        number of characters, starting and ending index."""
         self.text: str = text
         self.file_path: list = file_path
         self.char_count: int = char_count
         self.start_index: int = start_index
         self.end_index: int = end_index
-        self.headings: list[str] = (
-            list(headings) if headings is not None else []
-        )
-        self.heading_levels: list[int] = (
-            list(heading_levels) if heading_levels is not None else []
-        )
 
 
 def push(
     code_line, file_path,
     start_index, end_index,
-    headings=None, heading_levels=None,
 ):
+    """This function creates a chunk node with the provided data
+    of codeline, file path, starting and ending index."""
     return ChunkNode(
             code_line,
             file_path,
             len(code_line),
             start_index,
             end_index,
-            headings,
-            heading_levels,
+
     )
 
 
