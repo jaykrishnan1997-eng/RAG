@@ -7,7 +7,7 @@
 #   By: jkrishna <jkrishna@student.42.fr>            +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/10 13:20:17 by jkrishna            #+#    #+#            #
-#   Updated: 2026/12/12 10:38:46 by jkrishna           ###   ########.fr      #
+#   Updated: 2026/12/12 10:43:26 by jkrishna           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -83,7 +83,6 @@ def push(
             len(code_line),
             start_index,
             end_index,
-
     )
 
 
@@ -100,6 +99,9 @@ class Tokenized_data:
         token_list,
         node,
     ):
+        """For making a tokenized data object: with tokens, the text
+        itself and the minimal source(file path, first and last
+        character index)"""
         self.tokens = token_list
         self.text = node.text
         self.source = MinimalSource(
