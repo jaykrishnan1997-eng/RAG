@@ -45,7 +45,7 @@ clean:
 	find . -type d -name ".mypy_cache" -exec rm -rf {} +
 	find . -type d -name ".pytest_cache" -exec rm -rf {} +
 	find . -name "*.pyc" -delete
-# 	rm -rf data/output
+#  	rm -rf data/output
 
 fclean: clean
 	rm -rf $(VENV)
@@ -55,7 +55,7 @@ purge: fclean
 	rm -rf "$(HF_HOME)"
 
 lint: install
-	$(UV) run flake8 . --exclude=.venv,venv,data,.hf-cache,small.py
+	$(UV) run flake8 . --exclude=.venv,venv,data,.hf-cache
 	$(UV) run mypy src \
 		--warn-return-any \
 		--warn-unused-ignores \
@@ -64,5 +64,5 @@ lint: install
 		--check-untyped-defs
 
 lint-strict: install
-	$(UV) run flake8 . --exclude=.venv,venv,data,.hf-cache,small.py
+	$(UV) run flake8 . --exclude=.venv,venv,data,.hf-cache
 	$(UV) run mypy src --strict

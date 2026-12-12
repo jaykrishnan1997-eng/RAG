@@ -29,7 +29,7 @@ Free disk space: about 2 GB for the environment (CPU-only torch) and about
  
 ```
 make install                      # or: uv sync
-uv run python -m src index --max_chunk_size 2000
+uv run --active python -m src index --max_chunk_size 2000
 ```
  
 The project layout expected by the evaluation:
@@ -56,25 +56,25 @@ data/output/search_results_and_answer/<DatasetScope>/
  
 ```
 # 1. Index the corpus (once, and again after any chunker/tokenizer change)
-uv run python -m src index --max_chunk_size 2000
+uv run --active python -m src index --max_chunk_size 2000
  
 # 2. Single query
-uv run python -m src search "How to configure OpenAI server?" --k 10
-uv run python -m src answer "How to configure OpenAI server?" --k 5
+uv run --active python -m src search "How to configure OpenAI server?" --k 10
+uv run --active python -m src answer "How to configure OpenAI server?" --k 5
  
 # 3. Whole dataset
-uv run python -m src search_dataset \
+uv run --active python -m src search_dataset \
   --dataset_path data/datasets/UnansweredQuestions/dataset_docs_public.json \
   --k 10 \
   --save_directory data/output/search_results/UnansweredQuestions
  
 # 4. Own recall@k (the official score comes from the moulinette)
-uv run python -m src evaluate \
+uv run --active python -m src evaluate \
   --student_search_results_path data/output/search_results/UnansweredQuestions/dataset_docs_public.json \
   --dataset_path data/datasets/AnsweredQuestions/dataset_docs_public.json
  
 # 5. Generate answers from the saved search results
-uv run python -m src answer_dataset \
+uv run --active python -m src answer_dataset \
   --student_search_results_path data/output/search_results/UnansweredQuestions/dataset_docs_public.json \
   --save_directory data/output/search_results_and_answer/UnansweredQuestions
 ```
