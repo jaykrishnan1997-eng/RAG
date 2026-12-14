@@ -7,7 +7,7 @@
 #   By: jkrishna <jkrishna@student.42.fr>            +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/13 10:43:25 by jkrishna            #+#    #+#            #
-#   Updated: 2026/12/14 09:31:09 by jkrishna           ###   ########.fr      #
+#   Updated: 2026/12/14 13:44:17 by jkrishna           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -28,7 +28,7 @@ def source_processor(data, max_chunk_size: int) -> None:
     # source_location: dict[str, List[int, int]] = {}
     chunk_data_list: list[ChunkNode] = []
     processed_files: list[str] = []
-    temp_list = []
+    # temp_list = []
     source_files = []
 
     for dirpath, dirnames, filenames in os.walk(path_dict("DATA_PATH")):
@@ -54,8 +54,8 @@ def source_processor(data, max_chunk_size: int) -> None:
 
     for obj in chunk_data_list:
 
-        if obj.file_path not in temp_list:
-            temp_list.append(obj.file_path)
+        # if obj.file_path not in temp_list:
+        #     temp_list.append(obj.file_path)
 
         if obj.char_count > max_chunk_size:
             print("########invalid_chunk######")

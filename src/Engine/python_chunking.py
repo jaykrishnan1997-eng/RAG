@@ -7,7 +7,7 @@
 #   By: jkrishna <jkrishna@student.42.fr>            +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/15 09:34:07 by jkrishna            #+#    #+#            #
-#   Updated: 2026/12/14 13:10:33 by jkrishna           ###   ########.fr      #
+#   Updated: 2026/12/14 13:43:42 by jkrishna           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -41,15 +41,15 @@ def get_node_offsets(node, content_lines):
     return start_index, end_index
 
 
-def line_char_dict(content_line):
-    # dictionary of line_number: [start_char_index, end_char_index]
-    line_dict = {}
-    line_start_char = 0
-    # content_copy = content
-    for i, line in enumerate(content_line):
-        line_dict[i + 1] = [line_start_char, (line_start_char + len(line) - 1)]
-        line_start_char += len(line)
-    return line_dict
+# def line_char_dict(content_line):
+#     # dictionary of line_number: [start_char_index, end_char_index]
+#     line_dict = {}
+#     line_start_char = 0
+#     # content_copy = content
+#     for i, line in enumerate(content_line):
+#         line_dict[i + 1] = [line_start_char, (line_start_char + len(line) - 1)]
+#         line_start_char += len(line)
+#     return line_dict
 
 
 def recursive_splitter(
