@@ -4,10 +4,10 @@
 #                                                          :::      ::::::::  #
 #   ipdata_processor.py                                  :+:      :+:    :+:  #
 #                                                      +:+ +:+         +:+    #
-#   By: jay-k <jay-k@student.42.fr>                  +#+  +:+       +#+       #
+#   By: jkrishna <jkrishna@student.42.fr>            +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/13 10:43:25 by jkrishna            #+#    #+#            #
-#   Updated: 2026/12/09 10:12:40 by jay-k              ###   ########.fr      #
+#   Updated: 2026/12/14 09:31:09 by jkrishna           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -65,21 +65,8 @@ def source_processor(data, max_chunk_size: int) -> None:
             print("End:", obj.end_index)
             continue
 
-    # missing_files = set(processed_files) - set(temp_list)
-    # print("files without chunks:", len(missing_files))
-
     chunk_data_list = [
         c for c in chunk_data_list if c.char_count <= max_chunk_size
     ]
-    # for file in sorted(missing_files):
-    #     print(file)
-    # with open("filenames.txt", "w") as fn:
 
-    #     for name in processed_files:
-    #         fn.write(name + "\n")
-    # print(f" length of processed files: {len(temp_list)}")
-    # print(f" length of total files: {len(processed_files)}")
-    # for file in processed_files:
-    #     if file not in temp_list:
-    #         print(file)
     return tokenization(data, chunk_data_list)

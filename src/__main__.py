@@ -4,10 +4,10 @@
 #                                                          :::      ::::::::  #
 #   __main__.py                                          :+:      :+:    :+:  #
 #                                                      +:+ +:+         +:+    #
-#   By: jay-k <jay-k@student.42.fr>                  +#+  +:+       +#+       #
+#   By: jkrishna <jkrishna@student.42.fr>            +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/12 12:24:16 by jkrishna            #+#    #+#            #
-#   Updated: 2026/12/09 10:34:04 by jay-k              ###   ########.fr      #
+#   Updated: 2026/12/14 09:12:59 by jkrishna           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -75,13 +75,6 @@ def _generate(tokenizer, model, context: str, question: str) -> str:
     if reply.startswith("I cannot find") or not _grounded(reply, context):
         return REFUSAL
     return reply
-
-# def _validateJSON(file):
-#     try:
-#         json.loads(file)
-#     except ValueError:
-#         return False
-#     return True
 
 
 class RagCLI:
@@ -256,7 +249,7 @@ class RagCLI:
         from transformers import AutoModelForCausalLM, AutoTokenizer
 
         MODEL = "Qwen/Qwen3-0.6B"
-        # import torch
+
         try:
             tokenizer = AutoTokenizer.from_pretrained(MODEL, cache_dir=CACHE)
             model = AutoModelForCausalLM.from_pretrained(
@@ -268,10 +261,6 @@ class RagCLI:
         cache: dict[str, str] = {}
         answers = []
 
-        # import torch
-        # print(torch.get_num_threads())
-        # torch.set_num_threads(os.cpu_count() or 1)
-        # print(torch.get_num_threads())
         for item in tqdm(search.search_results, desc="Answering"):
             context = ""
             for i, src in enumerate(item.retrieved_sources, 1):
