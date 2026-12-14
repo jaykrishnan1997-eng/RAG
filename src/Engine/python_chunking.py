@@ -4,10 +4,10 @@
 #                                                          :::      ::::::::  #
 #   python_chunking.py                                   :+:      :+:    :+:  #
 #                                                      +:+ +:+         +:+    #
-#   By: jay-k <jay-k@student.42.fr>                  +#+  +:+       +#+       #
+#   By: jkrishna <jkrishna@student.42.fr>            +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/15 09:34:07 by jkrishna            #+#    #+#            #
-#   Updated: 2026/12/09 10:28:42 by jay-k              ###   ########.fr      #
+#   Updated: 2026/12/14 13:10:33 by jkrishna           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -83,11 +83,6 @@ def recursive_splitter(
             start_index, end_index = get_node_offsets(node, content_lines)
             original_segment = content[start_index:end_index + 1]
 
-            # if original_segment != code_line:
-            #     print("OFFSET MISMATCH!")
-            #     print("AST segment:", repr(code_line))
-            #     print("Source segment:", repr(original_segment))
-            #     print("Start:", start_index, "End:", end_index)
             temp_list.append(
                 push(original_segment, file_path, start_index, end_index))
     return (temp_list)
