@@ -4,10 +4,10 @@
 #                                                          :::      ::::::::  #
 #   md_text_chunking.py                                  :+:      :+:    :+:  #
 #                                                      +:+ +:+         +:+    #
-#   By: jkrishna <jkrishna@student.42.fr>            +#+  +:+       +#+       #
+#   By: jay-k <jay-k@student.42.fr>                  +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/12/08 13:43:37 by jkrishna            #+#    #+#            #
-#   Updated: 2026/12/08 13:44:13 by jkrishna           ###   ########.fr      #
+#   Updated: 2026/12/16 20:58:44 by jay-k              ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -16,10 +16,13 @@ from ..Base.model import ChunkNode, push
 
 
 def split(
-    chunk_data_list, code_lines,
-    file_path, max_char,
-    start_index, actual_end_index
-):
+    chunk_data_list: list[ChunkNode],
+    code_lines: str,
+    file_path: str,
+    max_char: int,
+    start_index: int,
+    actual_end_index: int
+) -> list[ChunkNode]:
     """Given a big chunk inside the markdown files,
     this function breaks it into smaller chunks"""
     overlap: int = int(0.15 * max_char)
@@ -39,7 +42,7 @@ def split(
 
 
 def md_txt_processor(
-    chunk_data_list,
+    chunk_data_list: list[ChunkNode],
     file_path: str,
     max_char: int,
 ) -> list[ChunkNode]:

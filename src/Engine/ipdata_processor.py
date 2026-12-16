@@ -7,7 +7,7 @@
 #   By: jay-k <jay-k@student.42.fr>                  +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/13 10:43:25 by jkrishna            #+#    #+#            #
-#   Updated: 2026/12/16 19:37:23 by jay-k              ###   ########.fr      #
+#   Updated: 2026/12/16 21:02:05 by jay-k              ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -53,8 +53,6 @@ def source_processor(
             )
 
         processed_files.append(file_path)
-
-    data.documents = processed_files
 
     for obj in chunk_data_list:
 

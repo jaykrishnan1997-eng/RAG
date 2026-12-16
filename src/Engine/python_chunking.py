@@ -7,7 +7,7 @@
 #   By: jay-k <jay-k@student.42.fr>                  +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/15 09:34:07 by jkrishna            #+#    #+#            #
-#   Updated: 2026/12/16 19:18:06 by jay-k              ###   ########.fr      #
+#   Updated: 2026/12/16 21:16:09 by jay-k              ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -17,43 +17,55 @@ from ..Base.model import ChunkNode, push
 from .md_text_chunking import split
 
 
-def get_node_offsets(node, content_lines):
+def get_node_offsets(
+    node: ast.AST,
+    content_lines: list[str],
+) -> tuple[int, int]:
     deco = getattr(node, 'decorator_list', [])
 
     if deco:
-        first_line = deco[0].lineno
+        first_line: int = getattr(deco[0], 'lineno')
     else:
-        first_line = node.lineno
+        first_line = getattr(node, 'lineno')
+
+    end_line_number: int = getattr(node, 'end_lineno')
+    col_offset: int = getattr(node, 'col_offset')
+    end_col_offset: int = getattr(node, 'end_col_offset')
 
     start_line = content_lines[first_line - 1]
-    end_line = content_lines[node.end_lineno - 1]
+    end_line = content_lines[end_line_number - 1]
 
     start_index = (
         sum(len(line) for line in content_lines[:first_line - 1])
-        + len(start_line.encode("utf-8")[:node.col_offset].decode("utf-8"))
+        + len(start_line.encode("utf-8")[:col_offset].decode("utf-8"))
     )
 
     end_index = (
-        sum(len(line) for line in content_lines[:node.end_lineno - 1])
-        + len(end_line.encode("utf-8")[:node.end_col_offset].decode("utf-8"))
+        sum(len(line) for line in content_lines[:end_line_number - 1])
+        + len(end_line.encode("utf-8")[:end_col_offset].decode("utf-8"))
         - 1
     )
     return start_index, end_index
 
 
 def recursive_splitter(
-    tree, temp_list, file_path, max_char,
-    content, content_lines
-):
-    node_list = tree.body if hasattr(tree, 'body') else [tree]
+    tree: ast.AST,
+    temp_list: list[ChunkNode],
+    file_path: str,
+    max_char: int,
+    content: str,
+    content_lines: list[str],
+) -> list[ChunkNode]:
+    node_list: list[ast.AST] = getattr(tree, 'body', [tree])
 
     for node in node_list:
         code_line = ast.get_source_segment(content, node) or ""
 
         if len(code_line) > max_char and hasattr(node, 'body'):
+            node_body = getattr(node, 'body')
             # keep header as its own piece
             h_start, _ = get_node_offsets(node, content_lines)
-            b_start, _ = get_node_offsets(node.body[0], content_lines)
+            b_start, _ = get_node_offsets(node_body[0], content_lines)
             if b_start > h_start:
                 temp_list.append(push(
                     content[h_start:b_start], file_path, h_start, b_start - 1
@@ -77,7 +89,11 @@ def recursive_splitter(
     return (temp_list)
 
 
-def python_flush(temp_list, merged_list, content):
+def python_flush(
+    temp_list: list[ChunkNode],
+    merged_list: list[ChunkNode],
+    content: str,
+) -> list[ChunkNode]:
     start = temp_list[0].start_index
     end = temp_list[-1].end_index
     merged_list.append(push(
@@ -86,10 +102,14 @@ def python_flush(temp_list, merged_list, content):
     return merged_list
 
 
-def merger(chunk_list, max_char, content):
+def merger(
+    chunk_list: list[ChunkNode],
+    max_char: int,
+    content: str,
+) -> list[ChunkNode]:
 
-    merged_list = []
-    temp_list = []
+    merged_list: list[ChunkNode] = []
+    temp_list: list[ChunkNode] = []
 
     for chunk in chunk_list:
         # single node too big, flush what we have, then split it
@@ -116,10 +136,10 @@ def merger(chunk_list, max_char, content):
 
 
 def python_processor(
-    chunk_data_list,
+    chunk_data_list:  list[ChunkNode],
     file_path: str,
     max_char: int,
-) -> list[int, int]:
+) -> list[ChunkNode]:
     """Given a python file, seperate them in heirarchy tree
     and then access it for chunking. Input: filepath, Output:
     list of first_character_index and last_character_index."""
@@ -147,13 +167,9 @@ def python_processor(
         print(f"Warning: skipping {file_path}: {e}")
         return chunk_data_list
     # print(broken_chunk_data_list)
-    for unit in merger(broken_chunk_data_list, max_char, content):
-
-        if isinstance(unit, ChunkNode):
-            chunk_data_list.append(unit)
-        else:
-            for sub_unit in unit:
-                chunk_data_list.append(sub_unit)
+    chunk_data_list.extend(
+        merger(broken_chunk_data_list, max_char, content)
+    )
 
     # for obj in chunk_data_list:
     #     print(f"[{obj.text}]: {obj.start_index},"
