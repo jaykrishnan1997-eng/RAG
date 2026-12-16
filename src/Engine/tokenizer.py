@@ -4,10 +4,10 @@
 #                                                          :::      ::::::::  #
 #   tokenizer.py                                         :+:      :+:    :+:  #
 #                                                      +:+ +:+         +:+    #
-#   By: jay-k <jay-k@student.42.fr>                  +#+  +:+       +#+       #
+#   By: jkrishna <jkrishna@student.42.fr>            +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/28 10:46:58 by jkrishna            #+#    #+#            #
-#   Updated: 2026/12/09 10:32:59 by jay-k              ###   ########.fr      #
+#   Updated: 2026/12/16 13:31:19 by jkrishna           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -17,12 +17,12 @@ from ..Base.model import Tokenized_data, Document
 from tqdm import tqdm
 import regex
 
-# data = data()
-
 
 def tokenize(data, text: str) -> list[str]:
 
+    text = regex.sub(r"\bvLLM\b", "vllm", text, flags=regex.IGNORECASE)
     # split camelCase / PascalCase, then lower case
+    
     text = regex.sub(r"(?<=[a-z])(?=[A-Z])", " ", text)
     text = regex.sub(r"(?<=[A-Z]{2})(?=[A-Z][a-z])", " ", text)
     text = text.lower()
@@ -64,7 +64,7 @@ def tokenize(data, text: str) -> list[str]:
     STOP = set(noice_words) | {
         "what", "which", "when", "does", "do", "how", "in", "to", "for",
         "on", "it", "its", "as", "this", "that", "if", "when", "default",
-        "value", "vllm",
+        "value",
     }
     result = word_list + result
     return [t for t in result

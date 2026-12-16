@@ -48,3 +48,12 @@ set -gx HF_HOME /goinfre/$USER/hf-cache
 set -gx HF_HUB_CACHE /goinfre/$USER/hf-cache/hub
 set -gx UV_CACHE_DIR /goinfre/$USER/uv-cache
 set -gx UV_PROJECT_ENVIRONMENT /goinfre/$USER/ram-venv
+
+
+to test:
+(ram) ~/C/L/RAG ❯❯❯ uv run --active python -c '                                                    master ✱
+                    from src.Engine.tokenizer import tokenize
+
+                    print(tokenize(None, "How to start vLLM API server"))
+                    '
+['start', 'vllm', 'api', 'server']
