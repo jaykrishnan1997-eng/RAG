@@ -7,7 +7,7 @@
 #   By: jkrishna <jkrishna@student.42.fr>            +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/12 12:24:16 by jkrishna            #+#    #+#            #
-#   Updated: 2026/12/14 09:12:59 by jkrishna           ###   ########.fr      #
+#   Updated: 2026/12/16 12:16:33 by jkrishna           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -98,11 +98,13 @@ class RagCLI:
 
         # writing an output with the vocab dict
         os.makedirs("data/processed", exist_ok=True)
+        # Human-readable index/vocabulary information
         with open("data/processed/index_file.json", "w",
                   encoding="utf-8") as f:
             # json.dump(vocab_dict, f, indent=4)
             json.dump(data.index_list, f, indent=4)
 
+        # Serialized index state and document objects
         with open("data/processed/index.pkl", "wb") as f:
             pickle.dump({
                 "index_list": data.index_list,
