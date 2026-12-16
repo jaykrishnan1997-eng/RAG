@@ -7,7 +7,7 @@
 #   By: jkrishna <jkrishna@student.42.fr>            +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/28 10:46:58 by jkrishna            #+#    #+#            #
-#   Updated: 2026/12/16 13:31:19 by jkrishna           ###   ########.fr      #
+#   Updated: 2026/12/16 14:33:27 by jkrishna           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -16,11 +16,15 @@ from ..Base.model import Tokenized_data, Document
 # import tiktoken
 from tqdm import tqdm
 import regex
+import snowballstemmer
+
+stemmer = snowballstemmer.stemmer("english")
 
 
 def tokenize(data, text: str) -> list[str]:
 
     text = regex.sub(r"\bvLLM\b", "vllm", text, flags=regex.IGNORECASE)
+    text = regex.sub(r"\bopenAI\b", "openai", text, flags=regex.IGNORECASE)
     # split camelCase / PascalCase, then lower case
     
     text = regex.sub(r"(?<=[a-z])(?=[A-Z])", " ", text)
@@ -49,14 +53,14 @@ def tokenize(data, text: str) -> list[str]:
         if text not in noice_words:
             word_list.append(text)
         # word_list.append(text)
-    result = []
+    result1 = []
     for word in word_list:
         for suffix in divider:
 
             if word.endswith(suffix):
                 stem = word[:-len(suffix)]
                 if len(stem) >= 3:
-                    result.append(stem)
+                    result1.append(stem)
                 # prefix = word.split(suffix)[0]
                 # if len(prefix) >= 3:
                 #     result.append(prefix)
@@ -66,8 +70,21 @@ def tokenize(data, text: str) -> list[str]:
         "on", "it", "its", "as", "this", "that", "if", "when", "default",
         "value",
     }
-    result = word_list + result
-    return [t for t in result
+    result1 = word_list + result1
+
+    stems = [
+        stemmer.stemWord(word)
+        for word in word_list
+        if word.isalpha()
+    ]
+    
+    result2 = list(dict.fromkeys(word_list + stems))
+
+    for i in result2:
+        if i not in result1:
+            result1.append(i)
+
+    return [t for t in result1
             if t and t[0].isalnum() and t not in STOP
             and (len(t) > 1 or t.isdigit())]
 
