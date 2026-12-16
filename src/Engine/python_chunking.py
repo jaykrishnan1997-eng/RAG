@@ -7,7 +7,7 @@
 #   By: jay-k <jay-k@student.42.fr>                  +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/15 09:34:07 by jkrishna            #+#    #+#            #
-#   Updated: 2026/12/16 21:16:09 by jay-k              ###   ########.fr      #
+#   Updated: 2026/12/16 21:20:03 by jay-k              ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -136,7 +136,7 @@ def merger(
 
 
 def python_processor(
-    chunk_data_list:  list[ChunkNode],
+    chunk_data_list: list[ChunkNode],
     file_path: str,
     max_char: int,
 ) -> list[ChunkNode]:
