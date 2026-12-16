@@ -40,3 +40,11 @@ Questions'
 make run python -m src answer_dataset --student_search_results_path data/output/search_results/UnansweredQuestions/dataset_docs_public.json --save_directory data/output/search_results_and_answer/Un
 answeredQuestions
 uv run --active python -m src search_dataset --dataset_path data/datasets/UnansweredQuestions/dataset_code_public.json --k 10 --save_directory data/output/search_results/UnansweredQuestions
+
+
+
+
+set -gx HF_HOME /goinfre/$USER/hf-cache
+set -gx HF_HUB_CACHE /goinfre/$USER/hf-cache/hub
+set -gx UV_CACHE_DIR /goinfre/$USER/uv-cache
+set -gx UV_PROJECT_ENVIRONMENT /goinfre/$USER/ram-venv

@@ -7,7 +7,7 @@
 #   By: jkrishna <jkrishna@student.42.fr>            +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/12 12:24:16 by jkrishna            #+#    #+#            #
-#   Updated: 2026/12/16 12:16:33 by jkrishna           ###   ########.fr      #
+#   Updated: 2026/12/16 13:06:33 by jkrishna           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -18,6 +18,7 @@ import fire
 import json
 import pickle
 
+from pathlib import Path
 from .Base.parser import input_datatset_loader, answer_loader
 from .Engine.ipdata_processor import source_processor
 from .Base.model import (
@@ -31,8 +32,20 @@ from .Engine.tokenizer import document_sort
 from .Engine.retrieval import BM25_retrieval
 from tqdm import tqdm
 
-CACHE = os.path.join(os.path.dirname(os.path.dirname(
-    os.path.abspath(__file__))), ".hf-cache")
+# Configure Hugging Face cache automatically
+if "HF_HOME" not in os.environ:
+    if Path("/goinfre").is_dir():
+        username = os.environ.get("USER", Path.home().name)
+        os.environ["HF_HOME"] =  f"/goinfre/{username}/hf-cache"
+    else:
+        os.environ["HF_HOME"] = str(
+            Path.home() / ".cache" / "huggingface"
+        )
+
+os.environ.setdefault(
+    "HF_HUB_CACHE",
+    str(Path(os.environ["HF_HOME"]) / "hub")
+)
 
 data = data()
 REFUSAL = "I cannot find the answer in the provided sources."
@@ -182,7 +195,7 @@ class RagCLI:
         for rank, (score, node) in enumerate(results, 1):
             src = node.source
             print(
-                f"{rank:2}. score={score:.4f}"
+                f"{rank:2}. score={score:.4f} "
                 f"{src.file_path} "
                 f"[{src.first_character_index}:"
                 f"{src.last_character_index}]"
@@ -222,9 +235,9 @@ class RagCLI:
         MODEL = "Qwen/Qwen3-0.6B"
         context = context[:4000]
         try:
-            tokenizer = AutoTokenizer.from_pretrained(MODEL, cache_dir=CACHE)
+            tokenizer = AutoTokenizer.from_pretrained(MODEL)
             model = AutoModelForCausalLM.from_pretrained(
-                MODEL, dtype="float32", cache_dir=CACHE)
+                MODEL, dtype="float32")
         except OSError as e:
             print(f"Error: cannot load {MODEL} (disk space or network?): {e}")
             return
@@ -253,9 +266,9 @@ class RagCLI:
         MODEL = "Qwen/Qwen3-0.6B"
 
         try:
-            tokenizer = AutoTokenizer.from_pretrained(MODEL, cache_dir=CACHE)
+            tokenizer = AutoTokenizer.from_pretrained(MODEL)
             model = AutoModelForCausalLM.from_pretrained(
-                MODEL, dtype="float32", cache_dir=CACHE)
+                MODEL, dtype="float32")
         except OSError as e:
             print(f"Error: cannot load {MODEL} (disk space or network?): {e}")
             return

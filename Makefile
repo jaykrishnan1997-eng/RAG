@@ -15,6 +15,7 @@ endif
 
 export UV_CACHE_DIR
 export HF_HOME
+export HF_HUB_CACHE := $(HF_HOME)/hub
 export UV_PROJECT_ENVIRONMENT := $(VENV)
 
 .PHONY: install run debug clean fclean lint lint-strict purge
@@ -45,10 +46,13 @@ clean:
 	find . -type d -name ".mypy_cache" -exec rm -rf {} +
 	find . -type d -name ".pytest_cache" -exec rm -rf {} +
 	find . -name "*.pyc" -delete
-#  	rm -rf data/output
+	rm -rf data/output
+	rm -rf data/processed
 
 fclean: clean
 	rm -rf $(VENV)
+	rm -rf .venv
+	rm -rf .hf-cache
 
 purge: fclean
 	rm -rf "$(UV_CACHE_DIR)"
