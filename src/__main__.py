@@ -4,10 +4,10 @@
 #                                                          :::      ::::::::  #
 #   __main__.py                                          :+:      :+:    :+:  #
 #                                                      +:+ +:+         +:+    #
-#   By: jkrishna <jkrishna@student.42.fr>            +#+  +:+       +#+       #
+#   By: jay-k <jay-k@student.42.fr>                  +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/12 12:24:16 by jkrishna            #+#    #+#            #
-#   Updated: 2026/12/16 15:22:45 by jkrishna           ###   ########.fr      #
+#   Updated: 2026/12/16 20:38:47 by jay-k              ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -18,25 +18,29 @@ import fire
 import json
 import pickle
 
+from typing import Any, cast
 from pathlib import Path
 from .Base.parser import input_datatset_loader, answer_loader
 from .Engine.ipdata_processor import source_processor
 from .Base.model import (
-    data, Question_stat, path_dict,
+    Question_stat, path_dict,
     MinimalSearchResults, StudentSearchResults,
     UnansweredQuestion, MinimalAnswer,
+    AnsweredQuestion, GivenAnswers,
     StudentSearchResultsAndAnswer,
+    data as Data, Document,
 )
 from .Engine.recall import recall
 from .Engine.tokenizer import document_sort
 from .Engine.retrieval import BM25_retrieval
 from tqdm import tqdm
+# from transformers import PreTrainedModel, PreTrainedTokenizerBase
 
 # Configure Hugging Face cache automatically
 if "HF_HOME" not in os.environ:
     if Path("/goinfre").is_dir():
         username = os.environ.get("USER", Path.home().name)
-        os.environ["HF_HOME"] =  f"/goinfre/{username}/hf-cache"
+        os.environ["HF_HOME"] = f"/goinfre/{username}/hf-cache"
     else:
         os.environ["HF_HOME"] = str(
             Path.home() / ".cache" / "huggingface"
@@ -47,11 +51,20 @@ os.environ.setdefault(
     str(Path(os.environ["HF_HOME"]) / "hub")
 )
 
-data = data()
+data: Data = Data()
 REFUSAL = "I cannot find the answer in the provided sources."
 
 
 def _grounded(answer: str, context: str) -> bool:
+    """Check whether the answer has sufficient word overlap with the context.
+
+    Args:
+        answer: Generated answer to check.
+        context: Retrieved source text.
+
+    Returns:
+        True if at least 50% of answer keywords appear in the context.
+    """
     stop_words = {"uses", "using", "used", "with", "from", "that", "this"}
     words = {
         w for w in re.findall(r"[a-z0-9_]{4,}", answer.lower())
@@ -64,7 +77,23 @@ def _grounded(answer: str, context: str) -> bool:
     return hits / len(words) >= 0.5
 
 
-def _generate(tokenizer, model, context: str, question: str) -> str:
+def _generate(
+    tokenizer: Any,
+    model: Any,
+    context: str,
+    question: str
+) -> str:
+    """Generate an answer using the retrieved context.
+
+    Args:
+        tokenizer: Model tokenizer.
+        model: Language model used for generation.
+        context: Retrieved information provided to the model.
+        question: User's question.
+
+    Returns:
+        Generated answer or the refusal message.
+    """
     messages = [
         {"role": "system", "content": (
             "You are a technical assistant for the vLLM codebase. "
@@ -86,30 +115,55 @@ def _generate(tokenizer, model, context: str, question: str) -> str:
         enable_thinking=False)
     inputs = tokenizer([prompt], return_tensors="pt").to(model.device)
     out = model.generate(**inputs, max_new_tokens=250, do_sample=False)
-    reply = tokenizer.decode(
+    reply = str(tokenizer.decode(
         out[0][inputs.input_ids.size(-1):], skip_special_tokens=True
-    ).strip()
+    )).strip()
     if reply.startswith("I cannot find") or not _grounded(reply, context):
         return REFUSAL
     return reply
 
 
 class RagCLI:
-    """RAG pipeline commands."""
+    """Provide command-line commands for the RAG pipeline."""
 
-    def _build(self, max_chunk_size: int):
+    def _build(self, max_chunk_size: int) -> list[Document]:
+        """Process source documents and build the search index.
+
+        Args:
+            max_chunk_size: Maximum number of characters per chunk.
+
+        Returns:
+            Processed and indexed documents.
+        """
         tokenized = source_processor(data, max_chunk_size)
-        return document_sort(data.documents, tokenized)
+        return document_sort(
+            [doc.name for doc in data.documents],
+            tokenized
+        )
 
-    def _load(self):
+    def _load(self) -> list[Document]:
+        """Load the previously saved search index.
+
+        Returns:
+            The indexed documents.
+
+        Raises:
+            FileNotFoundError: If the saved index does not exist.
+        """
         path = "data/processed/index.pkl"
         with open(path, "rb") as f:
             saved = pickle.load(f)
+
         data.index_list = saved["index_list"]
         data.current_index = saved["current_index"]
-        return saved["documents"]
+        return cast(list[Document], saved["documents"])
 
     def index(self, max_chunk_size: int = 2000) -> None:
+        """Build and save the document search index.
+
+        Args:
+            max_chunk_size: Maximum number of characters per chunk.
+        """
         "Build the index under data/processed/."
         documents = self._build(max_chunk_size)
 
@@ -136,7 +190,13 @@ class RagCLI:
         k: int = 10,
         save_directory: str = path_dict("OUTPUT_PATH"),
     ) -> None:
-        """Search a whole dataset and write a StudentSearchResults JSON."""
+        """Retrieve relevant documents for every question in a dataset.
+
+        Args:
+            dataset_path: Path to the question dataset.
+            k: Maximum number of results per question.
+            save_directory: Directory where results are saved.
+        """
         if k <= 0:
             print("Error: k must be greater than 0")
             return
@@ -174,7 +234,12 @@ class RagCLI:
         print(f"Saved student_search_results to {out_path}")
 
     def search(self, query: str, k: int = 10) -> None:
-        """Print the top-k sources for one query."""
+        """Search the index for documents relevant to a query.
+
+        Args:
+            query: Search question.
+            k: Maximum number of results to display.
+        """
         query = str(query).strip()
         if not query:
             print("Error: query must not be empty")
@@ -206,6 +271,12 @@ class RagCLI:
             )
 
     def answer(self, query: str, k: int = 5) -> None:
+        """Generate an answer using the top retrieved documents.
+
+        Args:
+            query: User's question.
+            k: Number of documents to retrieve.
+        """
         from transformers import AutoModelForCausalLM, AutoTokenizer
         # MIN_SCORE = 12.0
         query = str(query).strip()
@@ -256,8 +327,13 @@ class RagCLI:
         self,
         student_search_results_path: str,
         save_directory: str = path_dict("OUTPUT_PATH"),
-    ):
-        """Generate answers for a StudentSearchResults JSON."""
+    ) -> None:
+        """Generate answers for questions using previously retrieved results.
+
+        Args:
+            student_search_results_path: Path to the retrieval results JSON.
+            save_directory: Directory where generated answers are saved.
+        """
         try:
             with open(student_search_results_path, encoding="utf-8") as f:
                 search = StudentSearchResults.model_validate_json(f.read())
@@ -320,7 +396,13 @@ class RagCLI:
         self,
         student_search_results_path: str,
         dataset_path: str,
-    ):
+    ) -> None:
+        """Evaluate retrieval performance using Recall@k.
+
+        Args:
+            student_search_results_path: Path to the retrieved results JSON.
+            dataset_path: Path to the ground-truth dataset.
+        """
         try:
             with open(student_search_results_path, encoding="utf-8") as j:
                 result = StudentSearchResults.model_validate_json(j.read())
@@ -344,7 +426,11 @@ class RagCLI:
 
         results = {r.question_id: r.retrieved_sources
                    for r in result.search_results}
-        truth = {q.question_id: q.sources for q in truth_questions}
+        truth = {
+            q.question_id: q.sources
+            for q in truth_questions
+            if isinstance(q, (AnsweredQuestion, GivenAnswers))
+        }
         for k in (1, 3, 5, 10):
             print(f"Recall@{k}: {recall(results, truth, k):.3f}")
 

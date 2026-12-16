@@ -4,16 +4,18 @@
 #                                                          :::      ::::::::  #
 #   model.py                                             :+:      :+:    :+:  #
 #                                                      +:+ +:+         +:+    #
-#   By: jkrishna <jkrishna@student.42.fr>            +#+  +:+       +#+       #
+#   By: jay-k <jay-k@student.42.fr>                  +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/10 13:20:17 by jkrishna            #+#    #+#            #
-#   Updated: 2026/12/12 10:43:26 by jkrishna           ###   ########.fr      #
+#   Updated: 2026/12/16 20:40:02 by jay-k              ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
+from __future__ import annotations
 import uuid
 from pydantic import BaseModel, Field
 from typing import List
+from collections.abc import Sequence
 
 
 def path_dict(path_abbr: str) -> str:
@@ -47,34 +49,40 @@ def path_dict(path_abbr: str) -> str:
 
 
 class Document:
-    def __init__(self, document, tokenized_data_nodes):
+    def __init__(
+        self,
+        document: str,
+        tokenized_data_nodes: list[Tokenized_data]
+    ) -> None:
         """Store document name and tokenized data nodes"""
         self.name: str = document
-        self.data_nodes: tokenized_data_nodes = tokenized_data_nodes
+        self.data_nodes: list[Tokenized_data] = tokenized_data_nodes
 
 
 class ChunkNode:
     def __init__(
         self,
         text: str,
-        file_path: list,
+        file_path: str,
         char_count: int,
         start_index: int,
         end_index: int,
-    ):
+    ) -> None:
         """Chunk node stores the chunk in string format, filepath,
         number of characters, starting and ending index."""
         self.text: str = text
-        self.file_path: list = file_path
+        self.file_path: str = file_path
         self.char_count: int = char_count
         self.start_index: int = start_index
         self.end_index: int = end_index
 
 
 def push(
-    code_line, file_path,
-    start_index, end_index,
-):
+    code_line: str,
+    file_path: str,
+    start_index: int,
+    end_index: int,
+) -> ChunkNode:
     """This function creates a chunk node with the provided data
     of codeline, file path, starting and ending index."""
     return ChunkNode(
@@ -96,9 +104,9 @@ class MinimalSource(BaseModel):
 class Tokenized_data:
     def __init__(
         self,
-        token_list,
-        node,
-    ):
+        token_list: list[int],
+        node: ChunkNode,
+    ) -> None:
         """For making a tokenized data object: with tokens, the text
         itself and the minimal source(file path, first and last
         character index)"""
@@ -112,30 +120,27 @@ class Tokenized_data:
 
 
 class data:
-    def __init__(self):
-        self.index_list = {" ": 0}
-        self.current_index = 0
-        self.documents = []
+    def __init__(self) -> None:
+        self.index_list: dict[str, int] = {" ": 0}
+        self.current_index: int = 0
+        self.documents: list[Document] = []
 
-    def add_token(self, token):
+    def add_token(self, token: str) -> int:
         if token not in self.index_list:
             self.current_index += 1
             self.index_list[token] = self.current_index
         return self.index_list[token]
 
-    def id_to_str(self, id):
-        if id not in self.index_list.values():
-            return "Unknown_ID"
-        else:
-            for key, value in self.index_list.items():
-                if value == id:
-                    return key
+    def id_to_str(self, id: int) -> str:
+        for key, value in self.index_list.items():
+            if value == id:
+                return key
+        return "Unknown_ID"
 
 
 class Question_stat:
-    def __init__(self):
-        # file_path name: number of objects
-        self.stat = {}
+    def __init__(self) -> None:
+        self.stat: dict[str, int] = {}
 
 
 class UnansweredQuestion(BaseModel):
@@ -144,7 +149,7 @@ class UnansweredQuestion(BaseModel):
     question: str
 
 
-class Givenanswers(BaseModel):
+class GivenAnswers(BaseModel):
     question_id: str
     question: str
     answer: str
@@ -157,7 +162,9 @@ class AnsweredQuestion(UnansweredQuestion):
 
 
 class RagDataset(BaseModel):
-    rag_questions: List[AnsweredQuestion | UnansweredQuestion | Givenanswers]
+    rag_questions: Sequence[
+        AnsweredQuestion | UnansweredQuestion | GivenAnswers
+    ]
 
 
 class MinimalSearchResults(BaseModel):

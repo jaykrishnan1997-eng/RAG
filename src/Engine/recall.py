@@ -4,14 +4,20 @@
 #                                                          :::      ::::::::  #
 #   recall.py                                            :+:      :+:    :+:  #
 #                                                      +:+ +:+         +:+    #
-#   By: jkrishna <jkrishna@student.42.fr>            +#+  +:+       +#+       #
+#   By: jay-k <jay-k@student.42.fr>                  +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/11/10 13:44:49 by jkrishna            #+#    #+#            #
-#   Updated: 2026/12/16 14:51:11 by jkrishna           ###   ########.fr      #
+#   Updated: 2026/12/16 20:23:41 by jay-k              ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
-def iou(result_unit, ground_truth_unit) -> float:
+from ..Base.model import MinimalSource
+
+
+def iou(
+    result_unit: MinimalSource,
+    ground_truth_unit: MinimalSource
+) -> float:
     s1 = result_unit.first_character_index
     s2 = ground_truth_unit.first_character_index
     e1 = result_unit.last_character_index
@@ -25,7 +31,12 @@ def iou(result_unit, ground_truth_unit) -> float:
         return (0)
 
 
-def recall(results, ground_truth, k, threshold=0.05):
+def recall(
+    results: dict[str, list[MinimalSource]],
+    ground_truth: dict[str, list[MinimalSource]],
+    k: int,
+    threshold: float = 0.05
+) -> float:
     success = 0.0
     total_questions = 0
 

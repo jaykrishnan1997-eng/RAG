@@ -36,7 +36,18 @@ dev = [
     "mypy",
     "flake8",
     "pytest",
+    "types-tqdm",
+    "types-regex",
 ]
+
+
+[[tool.mypy.overrides]]
+module = ["fire"]
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = ["snowballstemmer"]
+ignore_missing_imports = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

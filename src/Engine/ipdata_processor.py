@@ -4,24 +4,28 @@
 #                                                          :::      ::::::::  #
 #   ipdata_processor.py                                  :+:      :+:    :+:  #
 #                                                      +:+ +:+         +:+    #
-#   By: jkrishna <jkrishna@student.42.fr>            +#+  +:+       +#+       #
+#   By: jay-k <jay-k@student.42.fr>                  +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/13 10:43:25 by jkrishna            #+#    #+#            #
-#   Updated: 2026/12/14 13:44:17 by jkrishna           ###   ########.fr      #
+#   Updated: 2026/12/16 19:37:23 by jay-k              ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
 import os
 
 from tqdm import tqdm
-from ..Base.model import path_dict, ChunkNode
-# from .chunking import python_file_processor, md_txt_file_processor
+from ..Base.model import (
+    path_dict, ChunkNode, Tokenized_data, data as Data
+)
 from .md_text_chunking import md_txt_processor
 from .python_chunking import python_processor
 from .tokenizer import tokenization
 
 
-def source_processor(data, max_chunk_size: int) -> None:
+def source_processor(
+    data: Data,
+    max_chunk_size: int
+) -> list[Tokenized_data]:
     """This is a inital point that divides the task,
      we do through every single file in raw folder
      and this is where the branching happens (like txt or py etc)"""

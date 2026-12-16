@@ -7,7 +7,7 @@
 #   By: jay-k <jay-k@student.42.fr>                  +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/12 13:59:36 by jkrishna            #+#    #+#            #
-#   Updated: 2026/12/09 10:26:45 by jay-k              ###   ########.fr      #
+#   Updated: 2026/12/16 20:38:33 by jay-k              ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -16,10 +16,11 @@ import json
 
 from .model import (
     UnansweredQuestion, RagDataset,
-    MinimalSource, Givenanswers)
+    MinimalSource, GivenAnswers, Question_stat
+)
 
 
-def json_loader(file_path):
+def json_loader(file_path: str) -> list[UnansweredQuestion]:
     try:
         with open(file_path, "r") as file:
             data = json.load(file)
@@ -41,7 +42,10 @@ def json_loader(file_path):
     return question_objects
 
 
-def input_datatset_loader(file_path, q_stat):
+def input_datatset_loader(
+    file_path: str,
+    q_stat: Question_stat
+) -> RagDataset:
 
     if file_path.endswith('.json'):
         question_objects = json_loader(file_path)
@@ -65,7 +69,7 @@ def input_datatset_loader(file_path, q_stat):
 #  Given Answer loader
 
 
-def ans_json_loader(file_path):
+def ans_json_loader(file_path: str) -> list[GivenAnswers]:
     try:
         with open(file_path, "r") as file:
             data = json.load(file)
@@ -86,7 +90,7 @@ def ans_json_loader(file_path):
                 first_character_index=s["first_character_index"],
                 last_character_index=s["last_character_index"]
             ))
-        object = Givenanswers(
+        object = GivenAnswers(
             question_id=unit["question_id"],
             question=unit["question"],
             answer=unit["answer"],
@@ -96,7 +100,10 @@ def ans_json_loader(file_path):
     return answer_objects
 
 
-def answer_loader(file_path, answer_stat):
+def answer_loader(
+    file_path: str,
+    answer_stat: Question_stat
+) -> RagDataset:
 
     if file_path.endswith('.json'):
         answer_objects = ans_json_loader(file_path)

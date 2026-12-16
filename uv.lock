@@ -899,6 +899,8 @@ dev = [
     { name = "flake8" },
     { name = "mypy" },
     { name = "pytest" },
+    { name = "types-regex" },
+    { name = "types-tqdm" },
 ]
 
 [package.metadata]
@@ -917,6 +919,8 @@ dev = [
     { name = "flake8" },
     { name = "mypy" },
     { name = "pytest" },
+    { name = "types-regex" },
+    { name = "types-tqdm" },
 ]
 
 [[package]]
@@ -1310,6 +1314,24 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/6c/aa/0de7986aa1fa856adb961c67345189b97d13f6e250b34ba68884df865f07/typer-0.29.1.tar.gz", hash = "sha256:ab6eb3880bf67ce96147734717f9ec333c06f66e361f3ea947d0be43da39f242", size = 205843, upload-time = "2026-11-11T09:18:39.782Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/05/ff/51969745f31cea6bcd12151e668febcf979656316e67a7755942267c1273/typer-0.29.1-py3-none-any.whl", hash = "sha256:00dbc549c13428bec1be55fe1f4d0fb8c6637a310e4f178ef14abe9534ee7b58", size = 121064, upload-time = "2026-11-11T09:18:38.671Z" },
+]
+
+[[package]]
+name = "types-regex"
+version = "2026.12.10.20261216"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/40/8f/a2914313c887c0e3c8cb4552b3643db91576e7fa6217872dc3fe549e5c59/types_regex-2026.12.10.20261216.tar.gz", hash = "sha256:176ba6ea3cb3217552a4721dc8050fd58f55fae3361f4f588a44568bd6abf6dc", size = 14960, upload-time = "2026-12-16T12:57:01.142Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/e5/e1/33e6c5c34a79150c12cea0c32d5dca6a61eadec0d8d784a0b4be5e6798bf/types_regex-2026.12.10.20261216-py3-none-any.whl", hash = "sha256:5d1429402ca0e88f8a497a223a1db699362670f9bda641dc96e3f65f9d6d6ecd", size = 11247, upload-time = "2026-12-16T12:57:00.372Z" },
+]
+
+[[package]]
+name = "types-tqdm"
+version = "4.70.0.20261216"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/38/44/3a8084b10dc21f4ab88012e12635839b67fee684391a15cec596f844a7de/types_tqdm-4.70.0.20261216.tar.gz", hash = "sha256:1a4218e807228734ff35f420cc740d57aa1fa471956dc627484cbff285376f68", size = 20190, upload-time = "2026-12-16T12:57:09.535Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/3c/50/610d654c338533ac01ae72b8a01401eccf81cb9725d250130f09e7c79ebf/types_tqdm-4.70.0.20261216-py3-none-any.whl", hash = "sha256:25ed825e545b89625c37a77175ee3551cfc2cbaa0257d4f4f6da98f919f32578", size = 25587, upload-time = "2026-12-16T12:57:08.117Z" },
 ]
 
 [[package]]

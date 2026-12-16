@@ -7,7 +7,7 @@
 #   By: jay-k <jay-k@student.42.fr>                  +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/11/03 10:16:36 by jkrishna            #+#    #+#            #
-#   Updated: 2026/12/09 10:30:38 by jay-k              ###   ########.fr      #
+#   Updated: 2026/12/16 20:41:24 by jay-k              ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -16,17 +16,38 @@ import math
 
 from tqdm import tqdm
 from .tokenizer import tokenize, encode
-# from ..Base.model import data, Document
+from typing import TypedDict
+from ..Base.model import (
+    data as Data,
+    Document,
+    Tokenized_data,
+    UnansweredQuestion,
+    AnsweredQuestion,
+    GivenAnswers,
+)
 from collections import Counter
+from collections.abc import Sequence
+
+
+class NodeStats(TypedDict):
+    length: int
+    tf: Counter[int]
 
 
 class BM25_retrieval:
-    def __init__(self, data, documents, question_nodes):
+    def __init__(
+        self,
+        data: Data,
+        documents: list[Document],
+        question_nodes: Sequence[
+            UnansweredQuestion | AnsweredQuestion | GivenAnswers
+        ],
+    ) -> None:
         self.documents = documents
         self.question_nodes = question_nodes
 
-        self.node_stats = {}
-        self.document_frequency = Counter()
+        self.node_stats: dict[int, NodeStats] = {}
+        self.document_frequency: Counter[int] = Counter()
 
         self.k1 = 1.2
         self.b = 0.4
@@ -59,7 +80,7 @@ class BM25_retrieval:
             self.avgl = 0
 
         # Score every query
-        self.query_score = []
+        self.query_score: list[list[tuple[float, Tokenized_data]]] = []
 
         for query in tqdm(question_nodes, desc="Searching"):
 
@@ -89,15 +110,20 @@ class BM25_retrieval:
 
             self.query_score.append(scores)
 
-    def IDF(self, keyword_id):
+    def IDF(self, keyword_id: int) -> float:
         tot_docs = len(self.node_stats)
 
         n = self.document_frequency.get(keyword_id, 0)
         idf = math.log(1 + (tot_docs - n + 0.5) / (n + 0.5))
         return idf
 
-    def score(self, node, tokenized_query, idf_values):
-        score = 0
+    def score(
+        self,
+        node: Tokenized_data,
+        tokenized_query: list[int],
+        idf_values: dict[int, float],
+    ) -> float:
+        score: float = 0.0
         stats = self.node_stats[id(node)]
 
         node_length = stats["length"]
