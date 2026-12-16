@@ -7,7 +7,7 @@
 #   By: jkrishna <jkrishna@student.42.fr>            +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/12 12:24:16 by jkrishna            #+#    #+#            #
-#   Updated: 2026/12/16 13:06:33 by jkrishna           ###   ########.fr      #
+#   Updated: 2026/12/16 15:22:45 by jkrishna           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -67,10 +67,14 @@ def _grounded(answer: str, context: str) -> bool:
 def _generate(tokenizer, model, context: str, question: str) -> str:
     messages = [
         {"role": "system", "content": (
-            "You answer questions about the vLLM codebase using ONLY the "
-            "provided context. Never use outside knowledge. If the "
-            "context does not contain the answer, reply exactly: "
-            f"\"{REFUSAL}\""
+            "You are a technical assistant for the vLLM codebase. "
+            "Answer using ONLY the provided context. "
+            "Give a clear and technically accurate explanation. "
+            "Include relevant commands or code examples when available. "
+            "Explain important parameters when the context describes them. "
+            "Do not invent missing information or use outside knowledge. "
+            "If the context does not contain enough information to answer, "
+            f"reply exactly: \"{REFUSAL}\""
         )},
         {"role": "user", "content": (
             f"Context:\n{context}\n\nQuestion: {question}\n\n"
@@ -81,7 +85,7 @@ def _generate(tokenizer, model, context: str, question: str) -> str:
         messages, tokenize=False, add_generation_prompt=True,
         enable_thinking=False)
     inputs = tokenizer([prompt], return_tensors="pt").to(model.device)
-    out = model.generate(**inputs, max_new_tokens=120, do_sample=False)
+    out = model.generate(**inputs, max_new_tokens=250, do_sample=False)
     reply = tokenizer.decode(
         out[0][inputs.input_ids.size(-1):], skip_special_tokens=True
     ).strip()
@@ -233,7 +237,10 @@ class RagCLI:
                         f"{node.text}\n\n")
 
         MODEL = "Qwen/Qwen3-0.6B"
+
         context = context[:4000]
+        print("Context sent to model:", len(context))
+        print(context)
         try:
             tokenizer = AutoTokenizer.from_pretrained(MODEL)
             model = AutoModelForCausalLM.from_pretrained(
