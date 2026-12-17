@@ -4,10 +4,10 @@
 #                                                          :::      ::::::::  #
 #   ipdata_processor.py                                  :+:      :+:    :+:  #
 #                                                      +:+ +:+         +:+    #
-#   By: jay-k <jay-k@student.42.fr>                  +#+  +:+       +#+       #
+#   By: jkrishna <jkrishna@student.42.fr>            +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/13 10:43:25 by jkrishna            #+#    #+#            #
-#   Updated: 2026/12/16 21:02:05 by jay-k              ###   ########.fr      #
+#   Updated: 2026/12/17 09:37:47 by jkrishna           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -29,17 +29,20 @@ def source_processor(
     """This is a inital point that divides the task,
      we do through every single file in raw folder
      and this is where the branching happens (like txt or py etc)"""
-    # source_location: dict[str, List[int, int]] = {}
+
     chunk_data_list: list[ChunkNode] = []
-    processed_files: list[str] = []
-    # temp_list = []
     source_files = []
 
+    if max_chunk_size <= 0:
+        raise ValueError("max_chunk_size must be greater than 0.")
     for dirpath, dirnames, filenames in os.walk(path_dict("DATA_PATH")):
         # ingest needed files
         for file in filenames:
             if file.endswith((".txt", ".md", ".py")):
                 source_files.append(os.path.join(dirpath, file))
+
+    if not source_files:
+        raise ValueError("No supported source files found in data/raw/.")
 
     for file_path in tqdm(source_files, desc="Chunking"):
         if file_path.endswith((".txt", ".md")):
@@ -51,8 +54,6 @@ def source_processor(
             python_processor(
                 chunk_data_list, file_path, max_chunk_size
             )
-
-        processed_files.append(file_path)
 
     for obj in chunk_data_list:
 
@@ -70,5 +71,10 @@ def source_processor(
     chunk_data_list = [
         c for c in chunk_data_list if c.char_count <= max_chunk_size
     ]
+    if not chunk_data_list:
+        raise ValueError("No chunks generated from source files.")
 
-    return tokenization(data, chunk_data_list)
+    tokenized_data = tokenization(data, chunk_data_list)
+    if not tokenized_data:
+        raise ValueError("Tokenization produces no data.")
+    return tokenized_data
