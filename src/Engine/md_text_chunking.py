@@ -4,10 +4,10 @@
 #                                                          :::      ::::::::  #
 #   md_text_chunking.py                                  :+:      :+:    :+:  #
 #                                                      +:+ +:+         +:+    #
-#   By: jay-k <jay-k@student.42.fr>                  +#+  +:+       +#+       #
+#   By: jkrishna <jkrishna@student.42.fr>            +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/12/08 13:43:37 by jkrishna            #+#    #+#            #
-#   Updated: 2026/12/16 20:58:44 by jay-k              ###   ########.fr      #
+#   Updated: 2026/12/17 10:06:31 by jkrishna           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -23,8 +23,19 @@ def split(
     start_index: int,
     actual_end_index: int
 ) -> list[ChunkNode]:
-    """Given a big chunk inside the markdown files,
-    this function breaks it into smaller chunks"""
+    """Cut long text into overlapping chunks.
+
+    Args:
+        chunk_data_list: List to append to.
+        code_lines: Text to split.
+        file_path: Source file.
+        max_char: Maximum chunk size.
+        start_index: Position of the text in the file.
+        actual_end_index: Last index of the text (unused).
+
+    Returns:
+        The updated list.
+    """
     overlap: int = int(0.15 * max_char)
     # breakpoint()
     while code_lines != "":
@@ -46,9 +57,16 @@ def md_txt_processor(
     file_path: str,
     max_char: int,
 ) -> list[ChunkNode]:
-    """Given a markdown file, seperate them in heirarchy tree
-    and then access it for chunking. Input: filepath, Output:
-    list of first_character_index and last_character_index."""
+    """Chunk one file.
+
+    Args:
+        chunk_data_list: List to append to.
+        file_path: File to read.
+        max_char: Maximum chunk size.
+
+    Returns:
+        The updated list.
+    """
     code_lines: str = ""
     end: int
     start_index: int = 0

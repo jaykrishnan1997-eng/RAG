@@ -4,10 +4,10 @@
 #                                                          :::      ::::::::  #
 #   tokenizer.py                                         :+:      :+:    :+:  #
 #                                                      +:+ +:+         +:+    #
-#   By: jay-k <jay-k@student.42.fr>                  +#+  +:+       +#+       #
+#   By: jkrishna <jkrishna@student.42.fr>            +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/28 10:46:58 by jkrishna            #+#    #+#            #
-#   Updated: 2026/12/16 20:53:27 by jay-k              ###   ########.fr      #
+#   Updated: 2026/12/17 10:13:44 by jkrishna           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -25,7 +25,15 @@ stemmer = snowballstemmer.stemmer("english")
 
 
 def tokenize(data: Data, text: str) -> list[str]:
+    """Split text into search tokens.
 
+    Args:
+        data: Vocabulary (unused).
+        text: Text to split.
+
+    Returns:
+        The filtered tokens.
+    """
     text = regex.sub(r"\bvLLM\b", "vllm", text, flags=regex.IGNORECASE)
     text = regex.sub(r"\bopenAI\b", "openai", text, flags=regex.IGNORECASE)
     # split camelCase / PascalCase, then lower case
@@ -93,6 +101,15 @@ def tokenize(data: Data, text: str) -> list[str]:
 
 
 def encode(data: Data, tokens: str | list[str]) -> int | list[int]:
+    """Convert tokens to IDs.
+
+    Args:
+        data: Vocabulary, extended with new tokens.
+        tokens: One token or a list.
+
+    Returns:
+        One ID or a list of IDs.
+    """
     #  given a token or list of token find the corresponding index
     if isinstance(tokens, list):
         token_list = []
@@ -104,6 +121,15 @@ def encode(data: Data, tokens: str | list[str]) -> int | list[int]:
 
 
 def decode(data: Data, ids: int | list[int]) -> str | list[str]:
+    """Convert IDs to tokens.
+
+    Args:
+        data: Vocabulary, extended with new tokens.
+        ids: One id or a list.
+
+    Returns:
+        One token or a list of tokens.
+    """
     if isinstance(ids, list):
         return [data.id_to_str(id) for id in ids]
     else:
@@ -114,6 +140,18 @@ def tokenization(
     data: Data,
     chunk_node_list: list[ChunkNode]
 ) -> list[Tokenized_data]:
+    """Tokenize and encode all chunks.
+
+    Args:
+        data: Vocabulary to fill.
+        chunk_node_list: Chunks to process.
+
+    Returns:
+        The tokenized chunks.
+
+    Raises:
+        TypeError: If encoding does not return a list.
+    """
     tokenized_data: list[Tokenized_data] = []
 
     for unit in tqdm(chunk_node_list, desc="Tokenizing"):
@@ -137,7 +175,15 @@ def document_sort(
     document_names: list[str],
     tokenized_data_list: list[Tokenized_data]
 ) -> list[Document]:
+    """Group chunks by file.
 
+    Args:
+        document_names: File paths.
+        tokenized_data_list: All tokenized chunks.
+
+    Returns:
+        One document per file.
+    """
     documents: list[Document] = []
     data_nodes: list[Tokenized_data] = []
     for doc_name in document_names:

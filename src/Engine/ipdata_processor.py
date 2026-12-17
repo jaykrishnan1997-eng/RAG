@@ -7,7 +7,7 @@
 #   By: jkrishna <jkrishna@student.42.fr>            +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/13 10:43:25 by jkrishna            #+#    #+#            #
-#   Updated: 2026/12/17 09:37:47 by jkrishna           ###   ########.fr      #
+#   Updated: 2026/12/17 10:05:53 by jkrishna           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -26,9 +26,18 @@ def source_processor(
     data: Data,
     max_chunk_size: int
 ) -> list[Tokenized_data]:
-    """This is a inital point that divides the task,
-     we do through every single file in raw folder
-     and this is where the branching happens (like txt or py etc)"""
+    """Chunk and tokenize all source files.
+
+    Args:
+        data: Vocabulary to fill.
+        max_chunk_size: Maximum characters per chunk.
+
+    Returns:
+        The tokenized chunks.
+
+    Raises:
+        ValueError: If the size is invalid or nothing is produced.
+    """
 
     chunk_data_list: list[ChunkNode] = []
     source_files = []

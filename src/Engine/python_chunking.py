@@ -4,10 +4,10 @@
 #                                                          :::      ::::::::  #
 #   python_chunking.py                                   :+:      :+:    :+:  #
 #                                                      +:+ +:+         +:+    #
-#   By: jay-k <jay-k@student.42.fr>                  +#+  +:+       +#+       #
+#   By: jkrishna <jkrishna@student.42.fr>            +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/15 09:34:07 by jkrishna            #+#    #+#            #
-#   Updated: 2026/12/16 21:20:03 by jay-k              ###   ########.fr      #
+#   Updated: 2026/12/17 10:07:34 by jkrishna           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -21,6 +21,16 @@ def get_node_offsets(
     node: ast.AST,
     content_lines: list[str],
 ) -> tuple[int, int]:
+    """Find a node's position in the file.
+
+    Args:
+        node: AST node.
+        content_lines: File lines with line endings.
+
+    Returns:
+        First and last character index.
+    """
+
     deco = getattr(node, 'decorator_list', [])
 
     if deco:
@@ -56,6 +66,20 @@ def recursive_splitter(
     content: str,
     content_lines: list[str],
 ) -> list[ChunkNode]:
+    """Split AST nodes, recursing into oversized ones.
+
+    Args:
+        tree: AST to split.
+        temp_list: List to append to.
+        file_path: Source file.
+        max_char: Maximum chunk size.
+        content: Full file text.
+        content_lines: File lines with line endings.
+
+    Returns:
+        The updated list.
+    """
+
     node_list: list[ast.AST] = getattr(tree, 'body', [tree])
 
     for node in node_list:
@@ -94,6 +118,17 @@ def python_flush(
     merged_list: list[ChunkNode],
     content: str,
 ) -> list[ChunkNode]:
+    """Join pending chunks into one.
+
+    Args:
+        temp_list: Chunks to join.
+        merged_list: List to append to.
+        content: Full file text.
+
+    Returns:
+        The updated merged list.
+    """
+
     start = temp_list[0].start_index
     end = temp_list[-1].end_index
     merged_list.append(push(
@@ -107,6 +142,16 @@ def merger(
     max_char: int,
     content: str,
 ) -> list[ChunkNode]:
+    """Merge small chunks and split large ones.
+
+    Args:
+        chunk_list: Chunks in file order.
+        max_char: Maximum chunk size.
+        content: Full file text.
+
+    Returns:
+        The merged chunks.
+    """
 
     merged_list: list[ChunkNode] = []
     temp_list: list[ChunkNode] = []

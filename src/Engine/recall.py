@@ -4,10 +4,10 @@
 #                                                          :::      ::::::::  #
 #   recall.py                                            :+:      :+:    :+:  #
 #                                                      +:+ +:+         +:+    #
-#   By: jay-k <jay-k@student.42.fr>                  +#+  +:+       +#+       #
+#   By: jkrishna <jkrishna@student.42.fr>            +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/11/10 13:44:49 by jkrishna            #+#    #+#            #
-#   Updated: 2026/12/16 20:23:41 by jay-k              ###   ########.fr      #
+#   Updated: 2026/12/17 10:08:55 by jkrishna           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -18,6 +18,15 @@ def iou(
     result_unit: MinimalSource,
     ground_truth_unit: MinimalSource
 ) -> float:
+    """Compute the overlap of two ranges.
+
+    Args:
+        result_unit: Retrieved source.
+        ground_truth_unit: Correct source.
+
+    Returns:
+        Intersection over union.
+    """
     s1 = result_unit.first_character_index
     s2 = ground_truth_unit.first_character_index
     e1 = result_unit.last_character_index
@@ -37,6 +46,17 @@ def recall(
     k: int,
     threshold: float = 0.05
 ) -> float:
+    """Compute mean recall@k.
+
+    Args:
+        results: Retrieved sources per question ID.
+        ground_truth: Correct sources per question ID.
+        k: Number of results considered.
+        threshold: Minimum IoU for a match.
+
+    Returns:
+        Recall between 0 and 1.
+    """
     success = 0.0
     total_questions = 0
 

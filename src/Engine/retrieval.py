@@ -4,10 +4,10 @@
 #                                                          :::      ::::::::  #
 #   retrieval.py                                         :+:      :+:    :+:  #
 #                                                      +:+ +:+         +:+    #
-#   By: jay-k <jay-k@student.42.fr>                  +#+  +:+       +#+       #
+#   By: jkrishna <jkrishna@student.42.fr>            +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/11/03 10:16:36 by jkrishna            #+#    #+#            #
-#   Updated: 2026/12/16 20:41:24 by jay-k              ###   ########.fr      #
+#   Updated: 2026/12/17 10:09:46 by jkrishna           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -30,11 +30,13 @@ from collections.abc import Sequence
 
 
 class NodeStats(TypedDict):
+    """Length and term frequencies of one chunk."""
     length: int
     tf: Counter[int]
 
 
 class BM25_retrieval:
+    """Rank chunks against questions using BM25."""
     def __init__(
         self,
         data: Data,
@@ -43,6 +45,13 @@ class BM25_retrieval:
             UnansweredQuestion | AnsweredQuestion | GivenAnswers
         ],
     ) -> None:
+        """Compute statistics and score every question.
+
+        Args:
+            data: Vocabulary.
+            documents: Indexed documents.
+            question_nodes: Questions to score.
+        """
         self.documents = documents
         self.question_nodes = question_nodes
 
@@ -111,6 +120,14 @@ class BM25_retrieval:
             self.query_score.append(scores)
 
     def IDF(self, keyword_id: int) -> float:
+        """Compute a token's inverse document frequency.
+
+        Args:
+            keyword_id: Token ID.
+
+        Returns:
+            The IDF value.
+        """
         tot_docs = len(self.node_stats)
 
         n = self.document_frequency.get(keyword_id, 0)
@@ -123,6 +140,16 @@ class BM25_retrieval:
         tokenized_query: list[int],
         idf_values: dict[int, float],
     ) -> float:
+        """Compute the BM25 score of a chunk.
+
+        Args:
+            node: Chunk to score.
+            tokenized_query: Query token IDs.
+            idf_values: IDF per query token.
+
+        Returns:
+            The score.
+        """
         score: float = 0.0
         stats = self.node_stats[id(node)]
 
