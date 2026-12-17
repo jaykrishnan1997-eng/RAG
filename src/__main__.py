@@ -7,7 +7,7 @@
 #   By: jkrishna <jkrishna@student.42.fr>            +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/12 12:24:16 by jkrishna            #+#    #+#            #
-#   Updated: 2026/12/17 09:32:25 by jkrishna           ###   ########.fr      #
+#   Updated: 2026/12/17 09:46:11 by jkrishna           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -135,18 +135,17 @@ class RagCLI:
         Returns:
             Processed and indexed documents.
         """
-        if not data.documents:
-            raise ValueError("No documents found. Cannot build index.")
+
         tokenized = source_processor(data, max_chunk_size)
-        
-        documents = document_sort(
-            [doc.name for doc in data.documents],
-            tokenized
-        )
+
+        names = list(dict.fromkeys(
+            node.source.file_path for node in tokenized
+        ))
+        documents = document_sort(names, tokenized)
         if not documents:
             raise ValueError("No valid documents were indexed.")
 
-        return documents 
+        return documents
 
     def _load(self) -> list[Document]:
         """Load the previously saved search index.

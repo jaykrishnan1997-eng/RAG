@@ -1,21 +1,21 @@
 *This project has been created as part of the 42 curriculum by jkrishna.*
-
+ 
 # RAG against the machine
-
+ 
 ## Description
-
+ 
 A Retrieval-Augmented Generation (RAG) system that answers questions about the
 vLLM 0.10.1 codebase. It indexes the repository, retrieves the most relevant
 snippets for a question with a hand-written BM25 implementation, and gives
 them to a small local model (`Qwen/Qwen3-0.6B`) that writes an answer grounded
 in those snippets. Retrieval quality is measured with recall@k.
-
+ 
 **Goal:** a model only knows what it was trained on. Instead of retraining it,
 we let it look up the right pages of a "manual" (the vLLM repository) at answer
 time.
-
+ 
 **Overview of the features**
-- Two chunking strategies: Python AST-based chunking and structure-aware
+- Two chunking strategies: Python AST-based chunking and separator-based
   Markdown/text chunking, with a maximum chunk size of 2,000 characters.
 - BM25 retrieval implemented from scratch (no retrieval library).
 - Custom tokenizer with camelCase/PascalCase splitting, stop-word filtering,
@@ -25,23 +25,23 @@ time.
   `evaluate`.
 - Pydantic models for the structures exchanged between stages.
 - `tqdm` progress bars for long operations.
-
+ 
 ## Instructions
-
+ 
 **Requirements:** Python 3.10 to 3.12, [uv](https://docs.astral.sh/uv/).
-
+ 
 Free disk space: allow about 2 GB for the environment (including CPU-only
 PyTorch) and about 1.5 GB for the model weights, downloaded on the first
 `answer` or `answer_dataset` run. Actual requirements depend on the machine
 and existing caches.
-
+ 
 ```bash
 make install                      # or: uv sync
 uv run --active python -m src index --max_chunk_size 2000
 ```
-
+ 
 The project layout expected by the evaluation:
-
+ 
 ```text
 src/                              Python module
 data/raw/vllm-0.10.1/             indexed sources
@@ -50,10 +50,10 @@ data/datasets/UnansweredQuestions/ and AnsweredQuestions/
 data/output/search_results/<DatasetScope>/
 data/output/search_results_and_answer/<DatasetScope>/
 ```
-
+ 
 **Makefile rules:** `install`, `run` (`make run ARGS='<command> ...'`, default
 `index`), `debug`, `clean`, `fclean`, `lint`, `lint-strict`.
-
+ 
 **Disk-space notes**
 - Hugging Face cache location is configured in `src/__main__.py`. If
   `/goinfre` exists, the code defaults to `/goinfre/$USER/hf-cache`; otherwise
@@ -61,45 +61,45 @@ data/output/search_results_and_answer/<DatasetScope>/
   override this.
 - The Makefile detects `/goinfre` and moves the virtual environment and caches
   there automatically when you use `make`.
-
+ 
 ### Example usage
-
+ 
 ```bash
 # 1. Index the corpus (once, and again after any chunker/tokenizer change)
 uv run --active python -m src index --max_chunk_size 2000
-
+ 
 # 2. Single query
 uv run --active python -m src search "How to configure OpenAI server?" --k 10
 uv run --active python -m src answer "How to configure OpenAI server?" --k 5
-
+ 
 # 3. Whole dataset
 uv run --active python -m src search_dataset \
   --dataset_path data/datasets/UnansweredQuestions/dataset_docs_public.json \
   --k 10 \
   --save_directory data/output/search_results/UnansweredQuestions
-
+ 
 # 4. Evaluate retrieval recall@k
 uv run --active python -m src evaluate \
   data/output/search_results/UnansweredQuestions/dataset_docs_public.json \
   data/datasets/AnsweredQuestions/dataset_docs_public.json
-
+ 
 # 5. Generate answers from the saved search results
 uv run --active python -m src answer_dataset \
   --student_search_results_path data/output/search_results/UnansweredQuestions/dataset_docs_public.json \
   --save_directory data/output/search_results_and_answer/UnansweredQuestions
 ```
-
+ 
 Edge cases (empty query, `k=0`, missing file, malformed JSON, and queries
 with no matching results) are handled with a one-line error or "No results
 found" rather than an unhandled traceback.
-
+ 
 ## System architecture
-
+ 
 ```text
 Corpus (data/raw)
    |  os.walk, .py / .md / .txt
    v
-Chunking  (Python: AST split-then-merge | Markdown: heading-aware sections)
+Chunking  (Python: AST split-then-merge | Markdown/text: separator split)
    |  chunks <= 2000 characters, each with file_path + character range
    v
 Tokenizer --> vocabulary (token -> id) --> BM25 statistics
@@ -114,12 +114,12 @@ Augment: use retrieved text/ranges to build the context
 Generate: Qwen3-0.6B (chat template, greedy decoding)
    --> StudentSearchResultsAndAnswer JSON
 ```
-
+ 
 Two commands are intentionally separate. `search_dataset` writes the search
 results file, the evaluation command scores that file, and `answer_dataset`
 reads it. The answers are therefore generated from the sources saved in the
 search-results file.
-
+ 
 | Module | Role |
 |---|---|
 | `src/__main__.py` | Fire CLI, indexing/search commands, and generation helper |
@@ -130,13 +130,13 @@ search-results file.
 | `src/Engine/tokenizer.py` | Tokenization, stemming, vocabulary encoding, and document grouping |
 | `src/Engine/retrieval.py` | BM25 statistics and ranking |
 | `src/Engine/recall.py` | IoU and recall@k |
-
+ 
 ## Chunking strategy
-
+ 
 Chunk size is set by `--max_chunk_size` (default 2,000 characters). The
 chunkers are designed to keep chunks within this limit because the evaluation
 expects source ranges no longer than the configured maximum.
-
+ 
 **Python files: AST split-then-merge.**
 1. Parse the file with `ast`. Use the AST to find node boundaries; chunk text
    comes from the original source so character offsets remain tied to the
@@ -147,43 +147,43 @@ expects source ranges no longer than the configured maximum.
 3. Neighbouring small pieces are merged while the resulting source span stays
    below the maximum size.
 4. A single leaf that is still too long falls back to fixed-size splitting.
-
-**Markdown and text files.** Markdown is divided into sections using heading
-structure. Heading information is retained as section metadata/context by the
-Markdown chunking implementation. Sections that exceed the maximum chunk size
-are split into smaller chunks. Plain-text files use the text chunking strategy
-implemented for that file type.
-
+ 
+**Markdown and text files.** Markdown is split at horizontal rules (`---`
+surrounded by blank lines), and plain-text files are split at blank lines. A
+piece longer than the maximum chunk size is cut into fixed-size windows with
+15% overlap, so text near a cut also appears in the next chunk. Headings are
+not used as split points.
+ 
 **Effect of chunk size.** Too small: an answer can be split across chunks, the
 context loses its surroundings, and the index gets larger. Too large: one
 chunk can mix several topics, BM25 scores can be diluted, and overlap with a
 small reference range (IoU >= 0.05) can be affected. The 2,000-character
 default is the configured maximum used for the current results.
-
+ 
 ## Retrieval method
-
+ 
 **BM25, written by hand.**
-
+ 
 ```text
 score(q, d) = sum over query terms t of
     IDF(t) * tf(t, d) * (k1 + 1) /
     (tf(t, d) + k1 * (1 - b + b * |d| / avgdl))
-
+ 
 IDF(t) = ln(1 + (N - n_t + 0.5) / (n_t + 0.5))
 ```
-
+ 
 - A "document" for BM25 statistics is one chunk (not one source file).
 - Current parameters: `k1 = 1.2`, `b = 0.4`.
 - The query is tokenized with the same function as the chunks, and duplicate
   query tokens are removed so a repeated word is not counted twice.
 - Chunks are ranked by score and the top `k` are returned.
 - Term frequency and document frequency statistics are computed over chunks.
-
+ 
 **BM25 vs TF-IDF.** TF-IDF grows linearly with term frequency and does not
 include BM25's chunk-length normalization. BM25 saturates term frequency
 (`k1`) and normalizes by chunk length (`b`), so repeating a term many times
 does not increase its contribution without limit.
-
+ 
 **Tokenizer (what the index keeps).** Questions can paraphrase concepts or
 quote identifiers, so the tokenizer aims to make related forms match:
 - Known names such as `vLLM` and `OpenAI` are normalized consistently.
@@ -191,35 +191,36 @@ quote identifiers, so the tokenizer aims to make related forms match:
 - Words are lowercased and tokenized using a Unicode-aware regular expression.
 - Common stop words, punctuation-only tokens, and most one-character tokens
   are filtered.
+- A small hand-written suffix list also adds shortened forms of words.
 - Snowball's English stemmer is applied to alphabetic tokens. Original tokens
   and their stems are retained, with duplicates removed.
 - The same tokenization path is used for indexed text and search queries.
-
+ 
 ## Performance analysis
-
+ 
 The following are the latest results from the project's own `evaluate`
 command, using the current saved index and the public datasets. Recall is
 calculated using the project's IoU-based matching rule (IoU >= 0.05).
-
+ 
 | Dataset | Recall@1 | Recall@3 | Recall@5 | Recall@10 |
 |---|---:|---:|---:|---:|
 | Docs (`dataset_docs_public.json`, 100 questions) | 0.600 | 0.780 | **0.810** | 0.870 |
 | Code (`dataset_code_public.json`) | 0.364 | 0.576 | **0.626** | 0.667 |
-
+ 
 These are results from the local `evaluate` command; they should not be
 described as official moulinette scores unless independently confirmed against
 the moulinette output. Results can change when the tokenizer, chunker, BM25
 parameters, corpus, or evaluation data changes.
-
+ 
 The latest indexing run processed 1,969 source documents and produced 13,040
 chunks. On the 42 campus machine, the observed indexing run took approximately
 one minute. Runtime varies with machine load, cache state, and storage speed.
-
+ 
 ## Answer generation
-
+ 
 - Model: `Qwen/Qwen3-0.6B`, run locally.
 - Prompt built with the model's chat template; thinking mode disabled
-  (`enable_thinking=False`); greedy decoding; at most 120 new tokens.
+  (`enable_thinking=False`); greedy decoding; at most 250 new tokens.
 - The single-query `answer` command takes the top `k` BM25 chunks and builds a
   context labelled `[Source i: path]`.
 - The current implementation truncates the assembled context to 4,000
@@ -235,9 +236,9 @@ one minute. Runtime varies with machine load, cache state, and storage speed.
   in the context. If fewer than half of the checked answer words occur in the
   context, the answer is replaced with the refusal. This is a lightweight
   lexical check, not a guarantee of factual correctness.
-
+ 
 ## Design decisions
-
+ 
 - **BM25 only, no embeddings.** The project uses a lexical retrieval method.
   Identifiers in code can be matched directly, and the index can be built
   locally without an embedding model.
@@ -246,8 +247,9 @@ one minute. Runtime varies with machine load, cache state, and storage speed.
 - **AST for Python structure, source text for chunks.** This keeps character
   offsets tied to the original source, which is what the recall metric
   compares.
-- **Heading-aware Markdown chunking.** Markdown headings provide useful
-  structural boundaries and help keep related content together.
+- **Simple Markdown chunking.** Splitting on separators, with overlapping
+  windows for long pieces, is easy to follow and keeps exact character
+  offsets. The trade-off is that a chunk can start or end mid-section.
 - **Persisted index (pickle).** `search` loads the saved index instead of
   re-chunking the corpus for every query.
 - **Search and answer as separate commands.** They exchange a JSON file, so
@@ -258,9 +260,9 @@ one minute. Runtime varies with machine load, cache state, and storage speed.
 - **float32 on CPU.** The current model-loading code requests float32, avoiding
   unsupported or slow low-precision execution on some CPUs.
 - **CPU-only torch** (`pyproject.toml`), to avoid installing large CUDA wheels.
-
+ 
 ## Challenges faced
-
+ 
 - **Offsets that did not match the text.** Merged chunks must be built from
   source slices so their text and `first/last_character_index` refer to the
   same original range. The implementation was adjusted to preserve exact
@@ -280,11 +282,11 @@ one minute. Runtime varies with machine load, cache state, and storage speed.
   other processes can make CPU generation slower. The cache location can be
   moved, CPU-only PyTorch reduces installation size, and closing memory-heavy
   applications can help.
-
+ 
 ## Resources
-
+ 
 ### 1. Understanding RAG
-
+ 
 - **Lewis et al., "Retrieval-Augmented Generation for Knowledge-Intensive NLP
   Tasks"** (https://arxiv.org/pdf/2005.11401): the original paper. It
   introduced the idea of combining a model's own knowledge with an external
@@ -315,9 +317,9 @@ one minute. Runtime varies with machine load, cache state, and storage speed.
   **Red Hat, "What is vLLM"**
   (https://www.redhat.com/en/topics/ai/what-is-vllm): background on RAG and
   the codebase being indexed.
-
+ 
 ### 2. Chunking
-
+ 
 - **Jillani Soft Tech, "Optimizing chunking strategies for RAG with Python"**
   (https://jillanisofttech.medium.com/optimizing-chunking-strategies-for-retrieval-augmented-generation-rag-applications-with-python-c3ab5060d3e4):
   starting point for comparing fixed-size, recursive, and structure-aware
@@ -349,9 +351,9 @@ one minute. Runtime varies with machine load, cache state, and storage speed.
   https://pypi.org/project/markdown-chunker/) and **Microsoft MarkItDown**
   (https://github.com/microsoft/markitdown): examples of structure-aware
   Markdown processing.
-
+ 
 ### 3. Tokenization and retrieval
-
+ 
 - **Introduction to Information Retrieval** (Manning, Raghavan, Schutze,
   https://nlp.stanford.edu/IR-book/pdf/irbookonlinereading.pdf): theory behind
   term frequency, inverse document frequency, and ranking.
@@ -385,9 +387,9 @@ one minute. Runtime varies with machine load, cache state, and storage speed.
   (https://www.youtube.com/watch?v=r0Dciuq0knU) and **"Improving RAG"**
   (https://www.youtube.com/watch?v=smGbeghV1JE): future ideas for combining
   lexical and semantic rankings; not implemented.
-
+ 
 ### 4. Generation with Qwen
-
+ 
 - **Qwen3-0.6B model card and Qwen quickstart**
   (https://qwen.readthedocs.io/en/latest/getting_started/quickstart.html):
   loading the model, chat templates, and `enable_thinking`.
@@ -396,9 +398,9 @@ one minute. Runtime varies with machine load, cache state, and storage speed.
 - **Sentence Transformers** (https://www.sbert.net/) and **NLTK**
   (https://www.nltk.org/): explored for embeddings and text processing; not
   used in the final project.
-
+ 
 ### 5. Python tooling and implementation
-
+ 
 - **Python Fire guide**
   (https://github.com/google/python-fire/blob/master/docs/guide.md): turning
   a class into a command-line interface.
@@ -420,13 +422,13 @@ one minute. Runtime varies with machine load, cache state, and storage speed.
 - **MIT 15.773, "Hands-on deep learning"**
   (https://ocw.mit.edu/courses/15-773-hands-on-deep-learning-spring-2024/pages/syllabus/):
   background on language models.
-
+ 
 ### How AI was used
-
+ 
 I wrote the code by hand first, then debugged it and made sure it worked. I
 started using AI (Claude) after about half of the important work was done, for further
 improvements and efficiency. Important AI usage areas:
-
+ 
 * Choosing the best chunking strategy for Python files (AST split-then-merge)
   and finding bugs in the recursive splitter, after debugging them myself first.
 * Diagnosing retrieval quality: tokenizer improvements, BM25 review, and
@@ -436,3 +438,4 @@ improvements and efficiency. Important AI usage areas:
   command, performance debugging (float32, memory, disk space), the Makefile
   and `pyproject.toml`.
 * Writing and structuring this README.
+* Mypy and flake8 fixing
