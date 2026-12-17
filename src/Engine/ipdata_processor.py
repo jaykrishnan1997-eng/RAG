@@ -7,7 +7,7 @@
 #   By: jkrishna <jkrishna@student.42.fr>            +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/13 10:43:25 by jkrishna            #+#    #+#            #
-#   Updated: 2026/12/17 10:05:53 by jkrishna           ###   ########.fr      #
+#   Updated: 2026/12/17 10:22:35 by jkrishna           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -42,8 +42,8 @@ def source_processor(
     chunk_data_list: list[ChunkNode] = []
     source_files = []
 
-    if max_chunk_size <= 0:
-        raise ValueError("max_chunk_size must be greater than 0.")
+    if not 100 <= max_chunk_size <= 2000:
+        raise ValueError("max_chunk_size must be between 100 and 2000.")
     for dirpath, dirnames, filenames in os.walk(path_dict("DATA_PATH")):
         # ingest needed files
         for file in filenames:
