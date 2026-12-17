@@ -61,6 +61,8 @@ data/output/search_results_and_answer/<DatasetScope>/
   override this.
 - The Makefile detects `/goinfre` and moves the virtual environment and caches
   there automatically when you use `make`.
+- After `source /goinfre/$USER/ram-venv/bin/activate`, the `--active` flag
+  makes `uv run` use that environment.
  
 ### Example usage
  
@@ -72,22 +74,55 @@ uv run --active python -m src index --max_chunk_size 2000
 uv run --active python -m src search "How to configure OpenAI server?" --k 10
 uv run --active python -m src answer "How to configure OpenAI server?" --k 5
  
-# 3. Whole dataset
+# 3. Docs dataset: search, evaluate, answer
 uv run --active python -m src search_dataset \
   --dataset_path data/datasets/UnansweredQuestions/dataset_docs_public.json \
   --k 10 \
   --save_directory data/output/search_results/UnansweredQuestions
  
-# 4. Evaluate retrieval recall@k
 uv run --active python -m src evaluate \
   data/output/search_results/UnansweredQuestions/dataset_docs_public.json \
   data/datasets/AnsweredQuestions/dataset_docs_public.json
  
-# 5. Generate answers from the saved search results
 uv run --active python -m src answer_dataset \
   --student_search_results_path data/output/search_results/UnansweredQuestions/dataset_docs_public.json \
   --save_directory data/output/search_results_and_answer/UnansweredQuestions
+ 
+# 4. Code dataset: search, evaluate, answer
+uv run --active python -m src search_dataset \
+  --dataset_path data/datasets/UnansweredQuestions/dataset_code_public.json \
+  --k 10 \
+  --save_directory data/output/search_results/UnansweredQuestions
+ 
+uv run --active python -m src evaluate \
+  data/output/search_results/UnansweredQuestions/dataset_code_public.json \
+  data/datasets/AnsweredQuestions/dataset_code_public.json
+ 
+uv run --active python -m src answer_dataset \
+  --student_search_results_path data/output/search_results/UnansweredQuestions/dataset_code_public.json \
+  --save_directory data/output/search_results_and_answer/UnansweredQuestions
 ```
+ 
+### Scoring with the moulinette
+ 
+The official grader is not part of this repository. Unzip `moulinette.zip`,
+rename the binary for your system to `moulinette`, place it in the repository
+root and run `chmod +x moulinette`. After `index` and `search_dataset`:
+ 
+```bash
+# docs
+./moulinette evaluate_student_search_results \
+  data/output/search_results/UnansweredQuestions/dataset_docs_public.json \
+  data/datasets/AnsweredQuestions/dataset_docs_public.json \
+  --k 10 --max_context_length 2000
+# code
+./moulinette evaluate_student_search_results \
+  data/output/search_results/UnansweredQuestions/dataset_code_public.json \
+  data/datasets/AnsweredQuestions/dataset_code_public.json \
+  --k 10 --max_context_length 2000
+```
+ 
+Required Recall@5: 80% for docs, 50% for code.
  
 Edge cases (empty query, `k=0`, missing file, malformed JSON, and queries
 with no matching results) are handled with a one-line error or "No results
@@ -103,7 +138,8 @@ Chunking  (Python: AST split-then-merge | Markdown/text: separator split)
    |  chunks <= 2000 characters, each with file_path + character range
    v
 Tokenizer --> vocabulary (token -> id) --> BM25 statistics
-   |  persisted to data/processed/ (pickle + vocabulary JSON)
+   |  chunks + vocabulary saved to data/processed/; statistics
+   |  are recomputed at search time
    v
 Retrieve top-k chunks  --> StudentSearchResults JSON
    |
@@ -438,4 +474,4 @@ improvements and efficiency. Important AI usage areas:
   command, performance debugging (float32, memory, disk space), the Makefile
   and `pyproject.toml`.
 * Writing and structuring this README.
-* Mypy and flake8 fixing
+ 
