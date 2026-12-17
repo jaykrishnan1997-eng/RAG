@@ -4,10 +4,10 @@
 #                                                          :::      ::::::::  #
 #   tokenizer.py                                         :+:      :+:    :+:  #
 #                                                      +:+ +:+         +:+    #
-#   By: jkrishna <jkrishna@student.42.fr>            +#+  +:+       +#+       #
+#   By: jay-k <jay-k@student.42.fr>                  +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/28 10:46:58 by jkrishna            #+#    #+#            #
-#   Updated: 2026/12/17 10:13:44 by jkrishna           ###   ########.fr      #
+#   Updated: 2026/12/17 16:28:08 by jay-k              ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -34,70 +34,57 @@ def tokenize(data: Data, text: str) -> list[str]:
     Returns:
         The filtered tokens.
     """
+    # Normalize known technical terms
     text = regex.sub(r"\bvLLM\b", "vllm", text, flags=regex.IGNORECASE)
     text = regex.sub(r"\bopenAI\b", "openai", text, flags=regex.IGNORECASE)
-    # split camelCase / PascalCase, then lower case
 
+    # split camelCase / PascalCase, then lower case
     text = regex.sub(r"(?<=[a-z])(?=[A-Z])", " ", text)
     text = regex.sub(r"(?<=[A-Z]{2})(?=[A-Z][a-z])", " ", text)
+
+    # Normalise case
     text = text.lower()
 
-    word_list = []
-    pattern1 = regex.compile(r"\p{L}+|\p{N}+(?:[.,]\p{N}+)*|[^\s]")
-    word_list = pattern1.findall(text)
-
-    # pattern2 = r'\p{L}+?(?:ing|ed|tion|ly|ment|ization)?|\p{N}+|[^\s]'
-    divider = [
-        "ing", "ed", "tion", "ly", "ment", "ization",
-        "ness", "ity", "ism", "ist", "ance", "ence",
-        "ure", "ary", "ory", "sion", "ation", "hood", "ship",
-        "ous", "ful", "less", "able", "ible", "al",
-        "ic", "ive", "ish", "en",
-        "ify", "ize", "ise", "ate", "s"
-        ]
-
-    noice_words = [
-        "a", "an", "the", "is", "are", "were", "was", "an", "be",
-        "been", "and", "or", "but", "of", "at", "by", "from", "with"
-    ]
-    if word_list == [] and isinstance(text, str):
-        if text not in noice_words:
-            word_list.append(text)
-        # word_list.append(text)
-    result1 = []
-    for word in word_list:
-        for suffix in divider:
-
-            if word.endswith(suffix):
-                stem = word[:-len(suffix)]
-                if len(stem) >= 3:
-                    result1.append(stem)
-                # prefix = word.split(suffix)[0]
-                # if len(prefix) >= 3:
-                #     result.append(prefix)
-                #     result.append(suffix)
-    STOP = set(noice_words) | {
-        "what", "which", "when", "does", "do", "how", "in", "to", "for",
-        "on", "it", "its", "as", "this", "that", "if", "when", "default",
-        "value",
+    stop_words = {
+        "a", "an", "the", "is", "are", "were", "was", "be",
+        "been", "and", "or", "but", "of", "at", "by", "from",
+        "with", "what", "which", "when", "does", "do", "how",
+        "in", "to", "for", "on", "it", "its", "as", "this",
+        "that", "if", "default", "value",
     }
-    result1 = word_list + result1
 
-    stems = [
-        stemmer.stemWord(word)
-        for word in word_list
-        if word.isalpha()
-    ]
+    pattern = regex.compile(
+        r"\p{L}+(?:[-_.]\p{L}+)+"
+        r"|\p{L}+"
+        r"|\p{N}+(?:[.,]\p{N}+)*"
+    )
 
-    result2 = list(dict.fromkeys(word_list + stems))
+    word_list = pattern.findall(text)
 
-    for i in result2:
-        if i not in result1:
-            result1.append(i)
+    result = []
+    for word in word_list:
+        if word in stop_words:
+            continue
 
-    return [t for t in result1
-            if t and t[0].isalnum() and t not in STOP
-            and (len(t) > 1 or t.isdigit())]
+        result.append(word)
+
+        #  Extract individual components
+        if regex.search(r"[-_.]", word):
+            components = regex.split(r"[-_.]", word)
+            result.extend(components)
+
+        #  snowballstemming for longer alphabet term
+        elif word.isalpha() and len(word) > 3:
+            stem = stemmer.stemWord(word)
+            if stem != word:
+                result.append(stem)
+
+    # Remove duplicate while preserving
+    return list(dict.fromkeys(
+        token for token in result
+        if token and token not in stop_words
+        and (len(token) > 1 or token.isdigit())
+    ))
 
 
 def encode(data: Data, tokens: str | list[str]) -> int | list[int]:

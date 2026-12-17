@@ -4,10 +4,10 @@
 #                                                          :::      ::::::::  #
 #   retrieval.py                                         :+:      :+:    :+:  #
 #                                                      +:+ +:+         +:+    #
-#   By: jkrishna <jkrishna@student.42.fr>            +#+  +:+       +#+       #
+#   By: jay-k <jay-k@student.42.fr>                  +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/11/03 10:16:36 by jkrishna            #+#    #+#            #
-#   Updated: 2026/12/17 10:09:46 by jkrishna           ###   ########.fr      #
+#   Updated: 2026/12/17 16:14:45 by jay-k              ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -58,7 +58,7 @@ class BM25_retrieval:
         self.node_stats: dict[int, NodeStats] = {}
         self.document_frequency: Counter[int] = Counter()
 
-        self.k1 = 1.2
+        self.k1 = 0.6
         self.b = 0.4
         total_length = 0
         total_nodes = 0
