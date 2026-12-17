@@ -7,7 +7,7 @@
 #   By: jkrishna <jkrishna@student.42.fr>            +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/12 12:24:16 by jkrishna            #+#    #+#            #
-#   Updated: 2026/12/17 09:46:11 by jkrishna           ###   ########.fr      #
+#   Updated: 2026/12/17 10:56:42 by jkrishna           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -118,6 +118,7 @@ def _generate(
     reply = str(tokenizer.decode(
         out[0][inputs.input_ids.size(-1):], skip_special_tokens=True
     )).strip()
+
     if reply.startswith("I cannot find") or not _grounded(reply, context):
         return REFUSAL
     return reply
@@ -315,9 +316,9 @@ class RagCLI:
 
         MODEL = "Qwen/Qwen3-0.6B"
 
-        context = context[:4000]
-        print("Context sent to model:", len(context))
-        print(context)
+        context = context[:8000]
+        # print("Context sent to model:", len(context))
+        # print(context)
         try:
             tokenizer = AutoTokenizer.from_pretrained(MODEL)
             model = AutoModelForCausalLM.from_pretrained(
@@ -378,7 +379,7 @@ class RagCLI:
                     src.first_character_index:src.last_character_index + 1]
                 context += f"[Source {i}: {src.file_path}]\n{text}\n\n"
 
-            context = context[:4000]
+            context = context[:8000]
 
             reply = _generate(tokenizer, model, context, item.question)
             answers.append(MinimalAnswer(

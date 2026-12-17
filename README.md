@@ -259,11 +259,11 @@ one minute. Runtime varies with machine load, cache state, and storage speed.
   (`enable_thinking=False`); greedy decoding; at most 250 new tokens.
 - The single-query `answer` command takes the top `k` BM25 chunks and builds a
   context labelled `[Source i: path]`.
-- The current implementation truncates the assembled context to 4,000
+- The current implementation truncates the assembled context to 8,000
   characters before generation. This is a character limit, not a tokenizer-
   measured token limit.
 - `answer_dataset` re-reads each retrieved source range from its source file
-  and constructs the context from those ranges. It also applies the 4,000-
+  and constructs the context from those ranges. It also applies the 8,000-
   character context limit.
 - The system prompt instructs the model to answer only from the provided
   context and to use a fixed refusal sentence when the context does not
@@ -309,8 +309,8 @@ one minute. Runtime varies with machine load, cache state, and storage speed.
 - **A dataset label that did not point at the answer.** A reference range can
   be in a different part of a file than expected. Check labels before tuning
   retrieval for an individual example.
-- **BM25 performance.** Computing chunk statistics once and reusing them
-  avoids recalculating the same statistics for every query.
+- **BM25 performance.** Chunk statistics are computed once per run and
+  reused for every question in a dataset.
 - **Small model limitations.** A small local model can produce incomplete or
   unsupported answers. The strict prompt and grounding check are safeguards,
   not a substitute for answer-quality evaluation.
