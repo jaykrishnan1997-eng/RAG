@@ -8,7 +8,7 @@ __pycache__/
 .pytest_cache/
 
 # Downloaded source data
-data/raw/vllm-0.10.1
+/data/raw/vllm-0.10.1
 
 # Generated data
 /data/processed/
