@@ -4,10 +4,10 @@
 #                                                          :::      ::::::::  #
 #   python_chunking.py                                   :+:      :+:    :+:  #
 #                                                      +:+ +:+         +:+    #
-#   By: jkrishna <jkrishna@student.42.fr>            +#+  +:+       +#+       #
+#   By: jay-k <jay-k@student.42.fr>                  +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/15 09:34:07 by jkrishna            #+#    #+#            #
-#   Updated: 2026/12/17 10:07:34 by jkrishna           ###   ########.fr      #
+#   Updated: 2026/12/19 17:10:43 by jay-k              ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -198,7 +198,6 @@ def python_processor(
         chunk_data_list.append(push(content, file_path, 0, len(content) - 1))
         return (chunk_data_list)
 
-    # breakpoint()
     try:
         tree = ast.parse(content, type_comments=True)
     except SyntaxError as e:
@@ -211,12 +210,9 @@ def python_processor(
     except Exception as e:
         print(f"Warning: skipping {file_path}: {e}")
         return chunk_data_list
-    # print(broken_chunk_data_list)
+
     chunk_data_list.extend(
         merger(broken_chunk_data_list, max_char, content)
     )
 
-    # for obj in chunk_data_list:
-    #     print(f"[{obj.text}]: {obj.start_index},"
-    #           f" {obj.end_index}, chunk_size = {obj.char_count} \n\n")
     return chunk_data_list
